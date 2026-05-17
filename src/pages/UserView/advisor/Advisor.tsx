@@ -11,7 +11,11 @@ import {
   IonCardContent,
 } from '@ionic/react';
 
-import { personCircleOutline, listOutline, cubeOutline } from 'ionicons/icons';
+import {
+  personCircleOutline,
+  cubeOutline,
+  barbellOutline,
+} from 'ionicons/icons';
 
 import './Advisor.css';
 
@@ -57,7 +61,7 @@ const Advisor: React.FC = () => {
             <IonCard className="quick-card" routerLink="/my/machines" button>
               <IonCardContent className="quick-card__content">
                 <div>
-                  <div className="quick-card__title">List</div>
+                  <div className="quick-card__title">Machines</div>
                 </div>
 
                 <IonButton
@@ -67,7 +71,7 @@ const Advisor: React.FC = () => {
                   className="quick-card__roundbtn"
                   aria-label="Machine List"
                 >
-                  <IonIcon icon={listOutline} slot="icon-only" />
+                  <IonIcon icon={barbellOutline} slot="icon-only" />
                 </IonButton>
               </IonCardContent>
             </IonCard>

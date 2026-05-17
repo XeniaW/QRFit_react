@@ -31,3 +31,128 @@ input::-webkit-inner-spin-button {
 input[type='number'] {
   -moz-appearance: textfield;
 }
+
+/* Accordion styles */
+.machineHeader {
+  --inner-padding-end: 8px;
+  --inner-padding-start: 8px;
+  align-items: center;
+}
+
+.machineThumb {
+  width: 72px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-right: 10px;
+  flex-shrink: 0;
+  background: #eee;
+}
+
+.machineHeaderLabel {
+  display: flex;
+  flex-direction: column;
+}
+
+.machineTitle {
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.machineSubtitle {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.machineDelete {
+  opacity: 0.6;
+}
+
+/* Training start buttons */
+.trainingStart {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Advisor card (End Training) */
+.advisorCard {
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  margin-top: 15px;
+  margin-bottom: 15px;
+}
+
+.advisorCardPurple {
+  background: #c084fc;
+  color: #1b1026;
+}
+
+.advisorCardTitle {
+  font-weight: 600;
+  font-size: 18px;
+  margin-bottom: 6px;
+  text-align: left;
+}
+
+.advisorCardSub {
+  font-size: 13px;
+  opacity: 0.9;
+  margin-bottom: 12px;
+  line-height: 1.3;
+}
+
+.advisorCardBtn {
+  --background: rgba(255, 255, 255, 0.92);
+  --color: #1b1026;
+  --border-radius: 14px;
+  font-weight: 700;
+}
+
+/* Start button wrapper (keeps spacing consistent) */
+.startCard {
+  border-radius: 16px;
+}
+
+/* Add Machines quick-card */
+.quickCard {
+  border: 1px solid rgba(120, 120, 120, 0.28);
+  border-radius: 16px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.6);
+  margin-bottom: 15px;
+}
+
+.quickCardTitle {
+  font-weight: 600;
+  font-size: 18px;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.quickCardActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.quickCardBtn {
+  --border-radius: 14px;
+  height: 44px;
+  font-weight: 700;
+}
+
+/* Accordion wrapper: grey outline + rounded like cards */
+.accordionCard {
+  border: 1px solid rgba(120, 120, 120, 0.28);
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+/* If the IonAccordionGroup inside has its own background, this helps */
+.accordionCard ion-accordion-group {
+  background: transparent;
+}

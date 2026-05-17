@@ -2,14 +2,13 @@ import React from 'react';
 import {
   IonHeader,
   IonToolbar,
-  IonTitle,
   IonButtons,
   IonButton,
   IonIcon,
 } from '@ionic/react';
 import { useTimer } from '../../contexts/TimerContext';
 
-import { star } from 'ionicons/icons';
+import { barbellOutline, star } from 'ionicons/icons';
 
 const GlobalTimerHeader: React.FC = () => {
   const { isRunning } = useTimer();
@@ -20,12 +19,8 @@ const GlobalTimerHeader: React.FC = () => {
       <IonToolbar>
         {isRunning && (
           <IonButtons slot="end">
-            <IonButton
-              color="success"
-              size="small"
-              routerLink="/my/trainingstart"
-            >
-              <IonIcon slot="start" icon={star}></IonIcon>
+            <IonButton color="dark" size="small" routerLink="/my/trainingstart">
+              <IonIcon slot="start" icon={barbellOutline}></IonIcon>
               Training in progress
             </IonButton>
           </IonButtons>

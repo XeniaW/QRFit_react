@@ -5,6 +5,8 @@ import {
   IonItem,
   IonIcon,
   IonLabel,
+  IonThumbnail,
+  IonImg,
 } from '@ionic/react';
 import { trash, add } from 'ionicons/icons';
 
@@ -15,6 +17,7 @@ import SetRow from './SetRow';
 interface MachineSessionsAccordionProps {
   machineSessions: MachineSession[];
   machineNames: { [key: string]: string };
+  machineImages: { [key: string]: string };
   sessionId: string | null;
   handleRemoveSet: (sessionIndex: number, setIndex: number) => void;
   setSelectedSessionIndex: React.Dispatch<React.SetStateAction<number | null>>;
@@ -23,9 +26,12 @@ interface MachineSessionsAccordionProps {
   setMachineSessions: React.Dispatch<React.SetStateAction<MachineSession[]>>;
 }
 
+const FALLBACK_IMG = 'assets/pl_icon/icon_f_matt.png';
+
 const MachineSessionsAccordion: React.FC<MachineSessionsAccordionProps> = ({
   machineSessions,
   machineNames,
+  machineImages,
   sessionId,
   handleRemoveSet,
   setSelectedSessionIndex,
@@ -52,30 +58,41 @@ const MachineSessionsAccordion: React.FC<MachineSessionsAccordionProps> = ({
   return (
     <IonAccordionGroup>
       {machineSessions.map((session, si) => {
-        const title = machineNames[session.machine_ref.id] || 'Loading...';
+        const machineId = session.machine_ref.id;
+        const title = machineNames[machineId] || 'Loading…';
         const extra =
           session.exercise_name && session.exercise_name !== title
             ? ` – ${session.exercise_name}`
             : '';
 
+        const imgSrc = machineImages[machineId] || FALLBACK_IMG;
+
         return (
           <IonAccordion key={session.id} value={session.id}>
-            <IonItem slot="header" color="light">
-              <IonLabel>
-                <strong>Machine:</strong> {title}
-                {extra}
+            <IonItem slot="header" color="light" className="machineHeader">
+              <IonThumbnail slot="start" className="machineThumbWrap">
+                <IonImg src={imgSrc} alt={title} className="machineThumbImg" />
+              </IonThumbnail>
+
+              <IonLabel className="machineHeaderLabel">
+                <div className="machineTitle">{title}</div>
+                {extra && <div className="machineSubtitle">{extra}</div>}
               </IonLabel>
+
               <IonIcon
                 icon={trash}
                 slot="end"
-                onClick={() =>
+                className="machineDelete"
+                onClick={e => {
+                  e.preventDefault();
+                  e.stopPropagation();
                   deleteMachineSession(
                     session.id,
                     sessionId!,
                     machineSessions,
                     setMachineSessions
-                  )
-                }
+                  );
+                }}
               />
             </IonItem>
 

@@ -8,7 +8,9 @@ import {
   IonButtons,
   IonModal,
   IonTitle,
+  IonIcon,
 } from '@ionic/react';
+import { listOutline, qrCodeOutline } from 'ionicons/icons';
 import { getDoc, doc } from 'firebase/firestore';
 import { useLocation, useHistory } from 'react-router-dom';
 
@@ -70,6 +72,10 @@ const StartTrainingSession: React.FC = () => {
   );
   const machineSessions = useTrainingStore(s => s.machineSessions);
   const setMachineSessions = useTrainingStore(s => s.setMachineSessions);
+
+  const [machineImages, setMachineImages] = useState<{ [key: string]: string }>(
+    {}
+  );
 
   const [showMachinesList, setShowMachinesList] = useState(false);
   const [showStartAlert, setShowStartAlert] = useState(false);
@@ -136,21 +142,36 @@ const StartTrainingSession: React.FC = () => {
 
   // ---------- Fetch Machine Names ----------
   useEffect(() => {
-    const fetchNames = async () => {
+    const fetchNamesAndImages = async () => {
       const newNames: { [key: string]: string } = {};
+      const newImages: { [key: string]: string } = {};
+
       for (const sess of machineSessions) {
         const id = sess.machine_ref.id;
-        if (!machineNames[id]) {
+
+        // only fetch if we don't have name OR image yet
+        if (!machineNames[id] || !machineImages[id]) {
           const docSnap = await getDoc(sess.machine_ref);
-          if (docSnap.exists()) newNames[id] = docSnap.data().title;
+          if (docSnap.exists()) {
+            const data: any = docSnap.data();
+            if (!machineNames[id] && data?.title) newNames[id] = data.title;
+
+            const imageUrl = data?.image?.[0]?.downloadURL;
+            if (!machineImages[id] && imageUrl) newImages[id] = imageUrl;
+          }
         }
       }
+
       if (Object.keys(newNames).length) {
         setMachineNames(prev => ({ ...prev, ...newNames }));
       }
+      if (Object.keys(newImages).length) {
+        setMachineImages(prev => ({ ...prev, ...newImages }));
+      }
     };
-    if (machineSessions.length) fetchNames();
-  }, [machineSessions, machineNames]);
+
+    if (machineSessions.length) fetchNamesAndImages();
+  }, [machineSessions, machineNames, machineImages]);
 
   // ---------- Start / End Logic ----------
   const handleStartTraining = () => {
@@ -315,7 +336,8 @@ const StartTrainingSession: React.FC = () => {
       <IonHeader>
         <IonToolbar />
       </IonHeader>
-      <IonContent className="ion-padding">
+
+      <IonContent className="ion-padding trainingStart">
         {/* Start/End Controls + Alerts */}
         <StartEndControls
           isRunning={isRunning}
@@ -328,14 +350,31 @@ const StartTrainingSession: React.FC = () => {
           confirmEndTraining={confirmEndTraining}
         />
 
-        {/* Add Machines / QR Buttons */}
+        {/* Add Machines quick-card */}
         {isRunning && (
-          <>
-            <IonButton onClick={() => setShowMachinesList(true)}>
-              Add Machines from the List
-            </IonButton>
-            <IonButton onClick={handleQRScan}>Scan QR Code</IonButton>
-          </>
+          <div className="quickCard">
+            <div className="quickCardTitle">Add machines</div>
+
+            <div className="quickCardActions">
+              <IonButton
+                className="quickCardBtn"
+                expand="block"
+                onClick={() => setShowMachinesList(true)}
+              >
+                <IonIcon icon={listOutline} slot="start" />
+                From list
+              </IonButton>
+
+              <IonButton
+                className="quickCardBtn"
+                expand="block"
+                onClick={handleQRScan}
+              >
+                <IonIcon icon={qrCodeOutline} slot="start" />
+                From QR
+              </IonButton>
+            </div>
+          </div>
         )}
 
         {/* Machines List in a Modal */}
@@ -365,16 +404,19 @@ const StartTrainingSession: React.FC = () => {
         />
 
         {/* Machine Sessions Accordion */}
-        <MachineSessionsAccordion
-          machineSessions={machineSessions}
-          machineNames={machineNames}
-          sessionId={sessionId!}
-          handleRemoveSet={handleRemoveSet}
-          setSelectedSessionIndex={setSelectedSessionIndex}
-          setShowTextModal={setShowTextModal}
-          deleteMachineSession={deleteMachineSession}
-          setMachineSessions={setMachineSessions}
-        />
+        <div className="accordionCard">
+          <MachineSessionsAccordion
+            machineSessions={machineSessions}
+            machineNames={machineNames}
+            machineImages={machineImages}
+            sessionId={sessionId!}
+            handleRemoveSet={handleRemoveSet}
+            setSelectedSessionIndex={setSelectedSessionIndex}
+            setShowTextModal={setShowTextModal}
+            deleteMachineSession={deleteMachineSession}
+            setMachineSessions={setMachineSessions}
+          />
+        </div>
 
         {/* Exercise Modal */}
         <ExerciseModal

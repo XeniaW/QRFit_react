@@ -9,11 +9,7 @@ interface StartEndControlsProps {
   setShowEndAlert: (b: boolean) => void;
   handleStartTraining: () => void;
   handleEndTraining: () => void;
-  confirmEndTraining: (
-    shouldEnd: boolean,
-    isCancel?: boolean,
-    routineName?: string
-  ) => void;
+  confirmEndTraining: (shouldEnd: boolean, isCancel?: boolean) => void;
 }
 
 const StartEndControls: React.FC<StartEndControlsProps> = ({
@@ -26,46 +22,70 @@ const StartEndControls: React.FC<StartEndControlsProps> = ({
   handleEndTraining,
   confirmEndTraining,
 }) => {
-  const [showRoutineNameAlert, setShowRoutineNameAlert] = React.useState(false);
-
   return (
     <>
-      {/* Start button removed. Only show End when running */}
+      {/* End Training as advisor-card above */}
       {isRunning && (
-        <IonButton color="danger" expand="full" onClick={handleEndTraining}>
-          End Training
-        </IonButton>
+        <div className="advisorCard advisorCardPurple">
+          <div className="advisorCardTitle">Training in progress</div>
+          <div className="advisorCardSub">
+            Finish when you’re done. Or rage-cancel the whole thing if life
+            happens.
+          </div>
+
+          <IonButton
+            className="advisorCardBtn"
+            expand="block"
+            onClick={handleEndTraining}
+          >
+            End training
+          </IonButton>
+        </div>
       )}
 
-      {/* Alert: Start Session (kept for compatibility, can still be triggered externally if you want) */}
+      {/* Start Training (only when not running) */}
+      {!isRunning && (
+        <div className="startCard">
+          <IonButton expand="block" onClick={() => setShowStartAlert(true)}>
+            Start training
+          </IonButton>
+        </div>
+      )}
+
+      {/* Start confirm */}
       <IonAlert
         isOpen={showStartAlert}
         onDidDismiss={() => setShowStartAlert(false)}
-        header="Are you ready to pump?"
+        header="Start Training?"
+        message="Start a new training session now?"
         buttons={[
-          { text: 'No', role: 'cancel' },
-          { text: 'Yes', handler: handleStartTraining },
+          { text: 'Cancel', role: 'cancel' },
+          {
+            text: 'Start',
+            handler: () => handleStartTraining(),
+          },
         ]}
       />
 
-      {/* Alert: End Session */}
+      {/* End confirm */}
       <IonAlert
         isOpen={showEndAlert}
         onDidDismiss={() => setShowEndAlert(false)}
-        header="What do you want to do?"
+        header="End Training?"
+        message="Do you want to end this training session?"
         buttons={[
           {
-            text: 'Continue Training',
+            text: 'Keep going',
             role: 'cancel',
-            handler: () => confirmEndTraining(false, false),
+            handler: () => confirmEndTraining(false),
           },
           {
-            text: 'Save Training',
-            handler: () => confirmEndTraining(true, false),
-          },
-          {
-            text: 'Cancel Session',
+            text: 'Cancel session',
             handler: () => confirmEndTraining(false, true),
+          },
+          {
+            text: 'Save session',
+            handler: () => confirmEndTraining(true),
           },
         ]}
       />
