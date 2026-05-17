@@ -142,7 +142,7 @@ const StartTrainingSession: React.FC = () => {
   const handleStartTraining = async () => {
     if (!userId) return;
 
-    const workout = await startWorkout(userId);
+    const workout = startWorkout(userId);
     if (!workout) return;
 
     startLocalSession(workout.sessionId, workout.startedAt);
@@ -218,8 +218,8 @@ const StartTrainingSession: React.FC = () => {
         err => console.error(err)
       );
     } else if (shouldEnd) {
-      // finalize the session
-      await finishWorkout(sessionId, machineSessions, setMachineSessions);
+      // Finalize locally immediately; Firestore sync continues in the background.
+      finishWorkout(sessionId, machineSessions, setMachineSessions);
       finishLocalSession();
       clearWorkoutNotification();
       history.replace('/my/training');

@@ -19,7 +19,8 @@ export const startSession = async (
   userId: string,
   setSessionId: (id: string) => void,
   setSessionActive: (active: boolean) => void,
-  setTimer: (time: number) => void
+  setTimer: (time: number) => void,
+  preferredSessionId?: string
 ) : Promise<string | null> => {
   if (!userId) {
     console.error('User is not authenticated. Cannot start session.');
@@ -34,7 +35,9 @@ export const startSession = async (
       user_id: userId,
     };
 
-    const docRef = doc(collection(firestore, 'training_sessions'));
+    const docRef = preferredSessionId
+      ? doc(firestore, 'training_sessions', preferredSessionId)
+      : doc(collection(firestore, 'training_sessions'));
     await setDoc(docRef, session);
     setSessionId(docRef.id);
     setSessionActive(true);
@@ -74,7 +77,9 @@ export const endSession = async (
       });
     }
 
-    batch.update(sessionRef, { end_date });
+    // Use a merge write instead of update so finishing remains safe even if
+    // the optimistic start write has not reached Firestore yet.
+    batch.set(sessionRef, { end_date }, { merge: true });
     await batch.commit();
 
     setSessionActive(false);
@@ -93,7 +98,8 @@ export const addMachineSession = async (
   reps: number,
   weight: number,
   machineSessions: MachineSession[],
-  setMachineSessions: React.Dispatch<React.SetStateAction<MachineSession[]>>
+  setMachineSessions: React.Dispatch<React.SetStateAction<MachineSession[]>>,
+  preferredMachineSessionId?: string
 ) => {
   if (!userId) {
     console.error('User is not authenticated. Cannot add machine session.');
@@ -129,15 +135,6 @@ export const addMachineSession = async (
       const sessionRef = doc(firestore, 'machine_sessions', existingSession.id);
       await updateDoc(sessionRef, { sets: updatedSets });
 
-      setMachineSessions(prev => {
-        const updatedSessions = [...prev];
-        updatedSessions[existingSessionIndex] = {
-          ...existingSession,
-          sets: updatedSets,
-        };
-        return updatedSessions;
-      });
-
       console.log(`Updated machine session with ID ${existingSession.id}`);
     } catch (error) {
       console.error('Error updating machine session:', error);
@@ -154,7 +151,9 @@ export const addMachineSession = async (
     };
 
     try {
-      const machineSessionRef = doc(collection(firestore, 'machine_sessions'));
+      const machineSessionRef = preferredMachineSessionId
+        ? doc(firestore, 'machine_sessions', preferredMachineSessionId)
+        : doc(collection(firestore, 'machine_sessions'));
       const sessionRef = doc(firestore, 'training_sessions', sessionId);
       const batch = writeBatch(firestore);
       batch.set(machineSessionRef, machineSession);
@@ -162,11 +161,6 @@ export const addMachineSession = async (
         machine_sessions: arrayUnion(machineSessionRef.id),
       });
       await batch.commit();
-
-      setMachineSessions(prev => [
-        ...prev,
-        { ...machineSession, id: machineSessionRef.id },
-      ]);
 
       console.log(`Created machine session with ID ${machineSessionRef.id}`);
     } catch (error) {

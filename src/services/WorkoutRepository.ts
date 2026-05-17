@@ -1,4 +1,6 @@
 import { Machines, MachineSession } from '../datamodels';
+import { collection, doc, Timestamp } from 'firebase/firestore';
+import { firestore } from '../firebase';
 import {
   startSession,
   endSession,
@@ -10,19 +12,22 @@ import { addSet, removeSet } from '../utils/TrainingSessionUtils';
 
 type MachineSessionSetter = React.Dispatch<React.SetStateAction<MachineSession[]>>;
 
-export async function startWorkout(userId: string): Promise<{ sessionId: string; startedAt: number } | null> {
+export function startWorkout(userId: string): { sessionId: string; startedAt: number } | null {
+  if (!userId) return null;
+
   const startedAt = Date.now();
-  const sessionId = await startSession(userId, () => {}, () => {}, () => {});
-  return sessionId ? { sessionId, startedAt } : null;
+  const sessionId = doc(collection(firestore, 'training_sessions')).id;
+
+  void startSession(userId, () => {}, () => {}, () => {}, sessionId);
+  return { sessionId, startedAt };
 }
 
-export async function finishWorkout(
+export function finishWorkout(
   sessionId: string,
   machineSessions: MachineSession[],
   setMachineSessions: MachineSessionSetter
-): Promise<boolean> {
-  await endSession(sessionId, () => {}, machineSessions, setMachineSessions);
-  return true;
+): void {
+  void endSession(sessionId, () => {}, machineSessions, setMachineSessions);
 }
 
 export async function cancelWorkout(
@@ -43,7 +48,44 @@ export async function addMachineToWorkout(
   machineSessions: MachineSession[],
   setMachineSessions: MachineSessionSetter
 ): Promise<void> {
-  await addMachineSession(
+  const existingSessionIndex = machineSessions.findIndex(
+    session =>
+      session.machine_ref.id === machine.id &&
+      session.exercise_name === exerciseName
+  );
+
+  let optimisticMachineSessionId: string | undefined;
+
+  if (existingSessionIndex !== -1) {
+    const existingSession = machineSessions[existingSessionIndex];
+    const optimisticSessions = [...machineSessions];
+    optimisticSessions[existingSessionIndex] = {
+      ...existingSession,
+      sets: [
+        ...existingSession.sets,
+        {
+          set_number: existingSession.sets.length + 1,
+          reps,
+          weight,
+        },
+      ],
+    };
+    setMachineSessions(optimisticSessions);
+  } else {
+    optimisticMachineSessionId = doc(collection(firestore, 'machine_sessions')).id;
+    const optimisticSession: MachineSession = {
+      id: optimisticMachineSessionId,
+      training_session_id: sessionId,
+      machine_ref: doc(firestore, 'machines', machine.id),
+      exercise_name: exerciseName,
+      date_used: Timestamp.now(),
+      sets: [{ set_number: 1, reps, weight }],
+      user_id: userId,
+    };
+    setMachineSessions(prev => [...prev, optimisticSession]);
+  }
+
+  void addMachineSession(
     userId,
     sessionId,
     machine,
@@ -51,7 +93,8 @@ export async function addMachineToWorkout(
     reps,
     weight,
     machineSessions,
-    setMachineSessions
+    setMachineSessions,
+    optimisticMachineSessionId
   );
 }
 
