@@ -78,7 +78,7 @@ const Advisor: React.FC = () => {
           </IonCol>
 
           <IonCol size="6">
-            <IonCard className="quick-card" routerLink="/modell" button>
+            <IonCard className="quick-card" routerLink="/my/advisor/model" button>
               <IonCardContent className="quick-card__content">
                 <div>
                   <div className="quick-card__title">3D Model</div>

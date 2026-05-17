@@ -115,7 +115,7 @@ const ModelPage: React.FC = () => {
       <IonHeader>
         <IonToolbar>
           <IonButtons slot="start">
-            <IonBackButton defaultHref="/" />
+            <IonBackButton defaultHref="/my/advisor" />
           </IonButtons>
           <IonTitle>3D Advisor</IonTitle>
           <IonButtons slot="end">

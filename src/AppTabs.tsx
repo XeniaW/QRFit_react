@@ -28,6 +28,7 @@ import RoutineList from './pages/routines/routine_list/RoutinesList';
 import RoutineDetails from './pages/routines/routine_details/RoutineDetails';
 import Highscore from './pages/statistics/highscore/Highscore';
 import CalendarWidget from './pages/statistics/calendar/CalendarWidget';
+import ModelPage from './pages/advisor/3d-modell/ModelPage';
 
 const AppTabs: React.FC = () => {
   const { loggedIn } = useAuth();
@@ -75,6 +76,9 @@ const AppTabs: React.FC = () => {
         </Route>
         <Route exact path="/my/advisor">
           <Advisor />
+        </Route>
+        <Route exact path="/my/advisor/model">
+          <ModelPage />
         </Route>
       </IonRouterOutlet>
       <IonTabBar slot="bottom">

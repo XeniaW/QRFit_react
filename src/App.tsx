@@ -1,15 +1,11 @@
 import { IonApp, IonLoading, setupIonicReact } from '@ionic/react';
-import { Redirect, Route, Switch } from 'react-router-dom';
+import { Route, Switch } from 'react-router-dom';
 import { AuthContext } from './auth';
 import { IonReactRouter } from '@ionic/react-router';
 
-import RegisterModal from './pages/registration/RegisterModal';
-import LoginModal from './pages/login/LoginModal';
 import Home from './pages/home/Home';
 import AppTabs from './AppTabs';
 import GlobalTimerHeader from './components/timer/GlobalTimerHeader'; // Import global timer header
-//import ModelPage from './pages/advisor/3d-modell/3DModell';
-import ModelPage from './pages/advisor/3d-modell/ModelPage';
 
 /* Core CSS required for Ionic components to work properly */
 import '@ionic/react/css/core.css';
@@ -31,6 +27,7 @@ import { auth } from './firebase';
 
 import { TimerProvider } from './contexts/TimerContext'; // Import Timer Provider
 import PrivateRoute from './PrivateRoute'; // Import PrivateRoute
+import GuestRoute from './GuestRoute';
 import WorkoutSyncMonitor from './services/WorkoutSyncMonitor';
 
 setupIonicReact();
@@ -90,13 +87,10 @@ const App: React.FC = () => {
             <WorkoutSyncMonitor />
             <GlobalTimerHeader /> {/* Now correctly updates the title */}
             <Switch>
-              <Route exact path="/" component={Home} />
-
-              {/* 🔒 Protected routes */}
-              <Route exact path="/modell">
-                <PrivateRoute>
-                  <ModelPage />
-                </PrivateRoute>
+              <Route exact path="/">
+                <GuestRoute>
+                  <Home />
+                </GuestRoute>
               </Route>
 
               <Route path="/my">
@@ -104,9 +98,6 @@ const App: React.FC = () => {
                   <AppTabs />
                 </PrivateRoute>
               </Route>
-
-              {/* Redirect root to home */}
-              <Redirect exact path="/" to="/" />
             </Switch>
           </IonReactRouter>
         </AuthContext.Provider>
