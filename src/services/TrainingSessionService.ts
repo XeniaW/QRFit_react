@@ -20,10 +20,10 @@ export const startSession = async (
   setSessionId: (id: string) => void,
   setSessionActive: (active: boolean) => void,
   setTimer: (time: number) => void
-) => {
+) : Promise<string | null> => {
   if (!userId) {
     console.error('User is not authenticated. Cannot start session.');
-    return;
+    return null;
   }
 
   try {
@@ -44,8 +44,10 @@ export const startSession = async (
     console.log(
       `Training session started for user ${userId} with ID ${docRef.id}`
     );
+    return docRef.id;
   } catch (error) {
     console.error('Error starting session:', error);
+    return null;
   }
 };
 

@@ -1,56 +1,36 @@
-import React, {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  ReactNode,
-} from 'react';
+import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { useTrainingStore } from '../stores/useTrainingStore';
 
 type TimerContextType = {
   timer: number;
   isRunning: boolean;
-  startTimer: () => void;
-  stopTimer: () => void;
-  resetTimer: () => void;
 };
 
-export const TimerContext = createContext<TimerContextType | undefined>(
-  undefined
-);
+export const TimerContext = createContext<TimerContextType | undefined>(undefined);
 
-export const TimerProvider: React.FC<{ children: ReactNode }> = ({
-  children,
-}) => {
+export const TimerProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const startedAt = useTrainingStore(state => state.startedAt);
+  const sessionId = useTrainingStore(state => state.sessionId);
+  const isRunning = Boolean(sessionId && startedAt);
   const [timer, setTimer] = useState(0);
-  const [isRunning, setIsRunning] = useState(false);
 
   useEffect(() => {
-    let interval: NodeJS.Timeout | null = null;
-
-    if (isRunning) {
-      interval = setInterval(() => {
-        setTimer(prev => prev + 1);
-      }, 1000);
-    } else if (interval) {
-      clearInterval(interval);
+    if (!startedAt || !isRunning) {
+      setTimer(0);
+      return;
     }
 
-    return () => {
-      if (interval) clearInterval(interval);
+    const updateTimer = () => {
+      setTimer(Math.max(0, Math.floor((Date.now() - startedAt) / 1000)));
     };
-  }, [isRunning]);
 
-  const startTimer = () => setIsRunning(true);
-  const stopTimer = () => setIsRunning(false);
-  const resetTimer = () => {
-    setTimer(0);
-    setIsRunning(false);
-  };
+    updateTimer();
+    const interval = setInterval(updateTimer, 1000);
+    return () => clearInterval(interval);
+  }, [startedAt, isRunning]);
 
   return (
-    <TimerContext.Provider
-      value={{ timer, isRunning, startTimer, stopTimer, resetTimer }}
-    >
+    <TimerContext.Provider value={{ timer, isRunning }}>
       {children}
     </TimerContext.Provider>
   );
@@ -58,8 +38,6 @@ export const TimerProvider: React.FC<{ children: ReactNode }> = ({
 
 export const useTimer = (): TimerContextType => {
   const context = useContext(TimerContext);
-  if (!context) {
-    throw new Error('useTimer must be used within a TimerProvider');
-  }
+  if (!context) throw new Error('useTimer must be used within a TimerProvider');
   return context;
 };

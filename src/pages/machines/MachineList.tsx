@@ -11,6 +11,7 @@ import {
   IonSelect,
   IonSelectOption,
   IonLabel,
+  IonButton,
 } from '@ionic/react';
 import { IonImg, IonThumbnail } from '@ionic/react';
 
@@ -30,6 +31,7 @@ const MachineList: React.FC = () => {
   const location = useLocation();
   const params = new URLSearchParams(location.search);
   const muscleParam = params.get('muscle') || '';
+  const hasActiveSession = Boolean(localStorage.getItem('sessionId'));
 
   useEffect(() => {
     let isMounted = true;
@@ -127,7 +129,20 @@ const MachineList: React.FC = () => {
                     alt={machine.title}
                   />
                 </IonThumbnail>
-                {machine.title}
+                <IonLabel>{machine.title}</IonLabel>
+                {hasActiveSession && (
+                  <IonButton
+                    slot="end"
+                    fill="outline"
+                    onClick={e => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      window.location.href = `/my/trainingstart?addMachine=${machine.id}`;
+                    }}
+                  >
+                    Add
+                  </IonButton>
+                )}
               </IonItem>
             );
           })}

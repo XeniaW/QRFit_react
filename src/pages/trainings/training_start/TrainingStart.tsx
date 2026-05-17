@@ -44,11 +44,6 @@ import QRCameraOverlay from './QRCameraOverlay';
 import { useTrainingStore } from '../../../stores/useTrainingStore';
 
 import {
-  saveActiveWorkout,
-  getActiveWorkout,
-  clearActiveWorkout,
-} from '../../../utils/activeWorkoutStorage';
-import {
   requestNotificationPermission,
   showWorkoutNotification,
   clearWorkoutNotification,
@@ -58,7 +53,7 @@ import { firestore } from '../../../firebase';
 
 const StartTrainingSession: React.FC = () => {
   // -- Timer --
-  const { isRunning, startTimer, stopTimer, resetTimer } = useTimer();
+  const { isRunning } = useTimer();
 
   // -- Auth --
   const { userId } = useAuth();
@@ -66,12 +61,15 @@ const StartTrainingSession: React.FC = () => {
   const location = useLocation();
   const history = useHistory();
 
-  // -- States --
-  const [sessionId, setSessionId] = useState<string | null>(() =>
-    localStorage.getItem('sessionId')
-  );
+  // -- Session store --
+  const sessionId = useTrainingStore(s => s.sessionId);
+  const startedAt = useTrainingStore(s => s.startedAt);
   const machineSessions = useTrainingStore(s => s.machineSessions);
   const setMachineSessions = useTrainingStore(s => s.setMachineSessions);
+  const hydrateFromStorage = useTrainingStore(s => s.hydrateFromStorage);
+  const startLocalSession = useTrainingStore(s => s.startLocalSession);
+  const finishLocalSession = useTrainingStore(s => s.finishLocalSession);
+  const clearLocalSession = useTrainingStore(s => s.clearLocalSession);
 
   const [machineImages, setMachineImages] = useState<{ [key: string]: string }>(
     {}
@@ -92,53 +90,17 @@ const StartTrainingSession: React.FC = () => {
   const [showExerciseModal, setShowExerciseModal] = useState(false);
   const [selectedExercise, setSelectedExercise] = useState<string | null>(null);
 
-  // -- Persist sessionId to localStorage --
+  // -- On mount: hydrate local session and restore notification --
   useEffect(() => {
-    if (sessionId) {
-      localStorage.setItem('sessionId', sessionId);
-    } else {
-      localStorage.removeItem('sessionId');
-    }
-  }, [sessionId]);
-
-  // -- Persist machineSessions to localStorage --
-  useEffect(() => {
-    const serialized = machineSessions.map(s => ({
-      ...s,
-      machine_ref: { id: s.machine_ref.id },
-    }));
-    localStorage.setItem('machineSessions', JSON.stringify(serialized));
-  }, [machineSessions]);
-
-  // -- On mount: request notif perm, rehydrate timer & machineSessions --
-  useEffect(() => {
+    hydrateFromStorage();
     requestNotificationPermission();
-    const active = getActiveWorkout();
+  }, [hydrateFromStorage]);
 
-    if (sessionId && active && !isRunning) {
-      // 1) resume timer + notification
-      startTimer();
-      showWorkoutNotification(active.start);
-
-      // 2) rehydrate any existing machineSessions from localStorage
-      const stored = localStorage.getItem('machineSessions');
-      if (stored) {
-        try {
-          const parsed: any[] = JSON.parse(stored);
-          const reconstructed = parsed.map(s => {
-            return {
-              ...s,
-              // rebuild a Firestore DocumentReference for each machine_ref
-              machine_ref: doc(firestore, 'machines', s.machine_ref.id),
-            };
-          });
-          setMachineSessions(reconstructed);
-        } catch (err) {
-          console.error('Failed to parse stored machineSessions:', err);
-        }
-      }
+  useEffect(() => {
+    if (sessionId && startedAt) {
+      showWorkoutNotification(startedAt);
     }
-  }, []);
+  }, [sessionId, startedAt]);
 
   // ---------- Fetch Machine Names ----------
   useEffect(() => {
@@ -174,17 +136,15 @@ const StartTrainingSession: React.FC = () => {
   }, [machineSessions, machineNames, machineImages]);
 
   // ---------- Start / End Logic ----------
-  const handleStartTraining = () => {
+  const handleStartTraining = async () => {
+    if (!userId) return;
+
     const now = Date.now();
-    startSession(
-      userId!,
-      setSessionId,
-      () => {},
-      () => {}
-    );
-    startTimer();
-    saveActiveWorkout(now);
-    showWorkoutNotification(now);
+    const newSessionId = await startSession(userId, () => {}, () => {}, () => {});
+    if (!newSessionId) return;
+
+    startLocalSession(newSessionId, now);
+    await showWorkoutNotification(now);
     setShowStartAlert(false);
   };
 
@@ -211,6 +171,26 @@ const StartTrainingSession: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.search, userId]);
 
+
+  // Add a machine selected from the general machine list (e.g. via 3D advisor)
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const machineId = params.get('addMachine');
+
+    if (!machineId || !sessionId) return;
+
+    const addSelectedMachine = async () => {
+      const snap = await getDoc(doc(firestore, 'machines', machineId));
+      if (snap.exists()) {
+        handleMachineSelection({ id: snap.id, ...snap.data() } as Machines);
+      }
+      history.replace('/my/trainingstart');
+    };
+
+    addSelectedMachine();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.search, sessionId]);
+
   // Called by the IonAlert in StartEndControls
   const handleEndTraining = () => {
     if (!sessionId) return console.error('No session to end');
@@ -229,11 +209,7 @@ const StartTrainingSession: React.FC = () => {
       cancelSession(
         sessionId,
         () => {
-          stopTimer();
-          resetTimer();
-          setSessionId(null);
-          setMachineSessions([]);
-          clearActiveWorkout();
+          clearLocalSession();
           clearWorkoutNotification();
           history.replace('/my/training');
         },
@@ -247,11 +223,7 @@ const StartTrainingSession: React.FC = () => {
         machineSessions,
         setMachineSessions
       );
-      stopTimer();
-      resetTimer();
-      setSessionId(null);
-      setMachineSessions([]);
-      clearActiveWorkout();
+      finishLocalSession();
       clearWorkoutNotification();
       history.replace('/my/training');
     }

@@ -23,7 +23,6 @@ import {
   addMachineSession,
 } from '../../../services/TrainingSessionService';
 import { useTrainingStore } from '../../../stores/useTrainingStore';
-import { saveActiveWorkout } from '../../../utils/activeWorkoutStorage';
 
 const RoutineDetails: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -36,6 +35,7 @@ const RoutineDetails: React.FC = () => {
   const { userId } = useAuth();
   const history = useHistory();
   const setMachineSessionsInStore = useTrainingStore(s => s.setMachineSessions);
+  const startLocalSession = useTrainingStore(s => s.startLocalSession);
 
   useEffect(() => {
     const fetchRoutine = async () => {
@@ -143,23 +143,9 @@ const RoutineDetails: React.FC = () => {
       }
     }
 
-    // 3) By now, newMachineSessions is fully populated with each created session.
-    // Push them into the Zustand store so the UI will render immediately:
+    // 4) Start the local session in one place so TrainingStart can render it immediately.
+    startLocalSession(newSessionId, Date.now());
     setMachineSessionsInStore(newMachineSessions);
-
-    // 4) Also serialize & write to localStorage so TrainingStart can rehydrate:
-    const serialized = newMachineSessions.map(s => ({
-      ...s,
-      // Only store { id: <machineId> } since that’s all we need for rehydration
-      machine_ref: { id: s.machine_ref.id },
-    }));
-    localStorage.setItem('machineSessions', JSON.stringify(serialized));
-
-    // 5) Persist the new sessionId so TrainingStart’s useEffect will pick it up:
-    localStorage.setItem('sessionId', newSessionId);
-
-    // 6) Mark this workout “active” so TrainingStart will trigger its rehydration:
-    saveActiveWorkout(Date.now());
 
     // 7) Finally navigate to the “Start Training” page:
     history.push('/my/trainingstart');

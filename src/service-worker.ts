@@ -77,4 +77,24 @@ self.addEventListener('message', (event) => {
   }
 });
 
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+
+  const targetUrl = '/my/trainingstart';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(windowClients => {
+      const existingClient = windowClients.find(client => 'focus' in client);
+      if (existingClient) {
+        return (existingClient as WindowClient).focus().then(client => {
+          if ('navigate' in client) {
+            return (client as WindowClient).navigate(targetUrl);
+          }
+          return client;
+        });
+      }
+      return self.clients.openWindow(targetUrl);
+    })
+  );
+});
+
 // Any other custom service worker logic can go here.
