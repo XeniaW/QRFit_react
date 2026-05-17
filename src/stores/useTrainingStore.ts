@@ -7,17 +7,21 @@ type MachineSessionUpdater =
   | MachineSession[]
   | ((prev: MachineSession[]) => MachineSession[]);
 
+export type SyncStatus = 'offline' | 'local' | 'syncing' | 'synced';
+
 export interface TrainingState {
   sessionId: string | null;
   startedAt: number | null;
   machineSessions: MachineSession[];
   hasHydrated: boolean;
+  syncStatus: SyncStatus;
 
   hydrateFromStorage: () => void;
   startLocalSession: (id: string, startedAt: number) => void;
   finishLocalSession: () => void;
   clearLocalSession: () => void;
   setMachineSessions: (updater: MachineSessionUpdater) => void;
+  setSyncStatus: (status: SyncStatus) => void;
 }
 
 const serializeMachineSessions = (sessions: MachineSession[]) =>
@@ -58,6 +62,7 @@ export const useTrainingStore = create<TrainingState>((set, get) => ({
   startedAt: null,
   machineSessions: [],
   hasHydrated: false,
+  syncStatus: navigator.onLine ? 'synced' : 'offline',
 
   hydrateFromStorage: () => {
     if (get().hasHydrated) return;
@@ -68,27 +73,49 @@ export const useTrainingStore = create<TrainingState>((set, get) => ({
       localStorage.getItem('machineSessions')
     );
 
-    set({ sessionId, startedAt, machineSessions, hasHydrated: true });
+    set({
+      sessionId,
+      startedAt,
+      machineSessions,
+      hasHydrated: true,
+      syncStatus: navigator.onLine ? 'synced' : 'offline',
+    });
   },
 
   startLocalSession: (id, startedAt) => {
     localStorage.setItem('sessionId', id);
     localStorage.setItem('activeWorkout', JSON.stringify({ start: startedAt }));
-    set({ sessionId: id, startedAt, machineSessions: [], hasHydrated: true });
+    set({
+      sessionId: id,
+      startedAt,
+      machineSessions: [],
+      hasHydrated: true,
+      syncStatus: navigator.onLine ? 'syncing' : 'local',
+    });
   },
 
   finishLocalSession: () => {
     localStorage.removeItem('sessionId');
     localStorage.removeItem('activeWorkout');
     localStorage.removeItem('machineSessions');
-    set({ sessionId: null, startedAt: null, machineSessions: [] });
+    set({
+      sessionId: null,
+      startedAt: null,
+      machineSessions: [],
+      syncStatus: navigator.onLine ? 'synced' : 'offline',
+    });
   },
 
   clearLocalSession: () => {
     localStorage.removeItem('sessionId');
     localStorage.removeItem('activeWorkout');
     localStorage.removeItem('machineSessions');
-    set({ sessionId: null, startedAt: null, machineSessions: [] });
+    set({
+      sessionId: null,
+      startedAt: null,
+      machineSessions: [],
+      syncStatus: navigator.onLine ? 'synced' : 'offline',
+    });
   },
 
   setMachineSessions: updater => {
@@ -103,7 +130,12 @@ export const useTrainingStore = create<TrainingState>((set, get) => ({
         );
       }
 
-      return { machineSessions };
+      return {
+        machineSessions,
+        syncStatus: navigator.onLine ? 'syncing' : 'local',
+      };
     });
   },
+
+  setSyncStatus: syncStatus => set({ syncStatus }),
 }));

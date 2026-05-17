@@ -31,6 +31,7 @@ import { auth } from './firebase';
 
 import { TimerProvider } from './contexts/TimerContext'; // Import Timer Provider
 import PrivateRoute from './PrivateRoute'; // Import PrivateRoute
+import WorkoutSyncMonitor from './services/WorkoutSyncMonitor';
 
 setupIonicReact();
 
@@ -86,6 +87,7 @@ const App: React.FC = () => {
           <IonReactRouter>
             {' '}
             {/* Move PageTitleProvider inside IonReactRouter */}
+            <WorkoutSyncMonitor />
             <GlobalTimerHeader /> {/* Now correctly updates the title */}
             <Switch>
               <Route exact path="/" component={Home} />

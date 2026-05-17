@@ -9,6 +9,7 @@ import {
   IonModal,
   IonTitle,
   IonIcon,
+  IonBadge,
 } from '@ionic/react';
 import { listOutline, qrCodeOutline } from 'ionicons/icons';
 import { getDoc, doc } from 'firebase/firestore';
@@ -20,17 +21,18 @@ import { useAuth } from '../../../auth';
 import { useTimer } from '../../../contexts/TimerContext';
 
 import {
-  startSession,
-  endSession,
-  addMachineSession,
-  deleteMachineSession,
-  cancelSession,
-} from '../../../services/TrainingSessionService';
+  startWorkout,
+  finishWorkout,
+  cancelWorkout,
+  addMachineToWorkout,
+  appendSetToWorkout,
+  removeSetFromWorkout,
+  removeMachineFromWorkout,
+} from '../../../services/WorkoutRepository';
 import {
   startQRScan,
   handleAddMachineById,
 } from '../../../services/QRScannerService';
-import { addSet, removeSet } from '../../../utils/TrainingSessionUtils';
 
 import AddMachinesFromTheList from '../add_machines/from_list/AddMachinesFromTheList';
 import ExerciseModal from '../add_machines/modal/ExerciseModal';
@@ -70,6 +72,7 @@ const StartTrainingSession: React.FC = () => {
   const startLocalSession = useTrainingStore(s => s.startLocalSession);
   const finishLocalSession = useTrainingStore(s => s.finishLocalSession);
   const clearLocalSession = useTrainingStore(s => s.clearLocalSession);
+  const syncStatus = useTrainingStore(s => s.syncStatus);
 
   const [machineImages, setMachineImages] = useState<{ [key: string]: string }>(
     {}
@@ -139,12 +142,11 @@ const StartTrainingSession: React.FC = () => {
   const handleStartTraining = async () => {
     if (!userId) return;
 
-    const now = Date.now();
-    const newSessionId = await startSession(userId, () => {}, () => {}, () => {});
-    if (!newSessionId) return;
+    const workout = await startWorkout(userId);
+    if (!workout) return;
 
-    startLocalSession(newSessionId, now);
-    await showWorkoutNotification(now);
+    startLocalSession(workout.sessionId, workout.startedAt);
+    await showWorkoutNotification(workout.startedAt);
     setShowStartAlert(false);
   };
 
@@ -206,7 +208,7 @@ const StartTrainingSession: React.FC = () => {
 
     if (isCancel) {
       // user selected "Cancel Session"
-      cancelSession(
+      cancelWorkout(
         sessionId,
         () => {
           clearLocalSession();
@@ -217,12 +219,7 @@ const StartTrainingSession: React.FC = () => {
       );
     } else if (shouldEnd) {
       // finalize the session
-      await endSession(
-        sessionId,
-        () => {},
-        machineSessions,
-        setMachineSessions
-      );
+      await finishWorkout(sessionId, machineSessions, setMachineSessions);
       finishLocalSession();
       clearWorkoutNotification();
       history.replace('/my/training');
@@ -255,7 +252,7 @@ const StartTrainingSession: React.FC = () => {
   // ---------- Modals for Adding Sets ----------
   const handleTextModalConfirm = async (reps: number, weight: number) => {
     if (selectedMachine && sessionId) {
-      await addMachineSession(
+      await addMachineToWorkout(
         userId!,
         sessionId,
         selectedMachine,
@@ -272,11 +269,9 @@ const StartTrainingSession: React.FC = () => {
 
   const handleAddSetToSession = async (reps: number, weight: number) => {
     if (selectedSessionIndex !== null && sessionId) {
-      const msId = machineSessions[selectedSessionIndex].id;
-      const updated = await addSet(
+      const updated = await appendSetToWorkout(
         machineSessions,
         selectedSessionIndex,
-        msId,
         reps,
         weight
       );
@@ -287,8 +282,7 @@ const StartTrainingSession: React.FC = () => {
   };
 
   const handleRemoveSet = async (si: number, wi: number) => {
-    const msId = machineSessions[si].id;
-    const updated = await removeSet(machineSessions, si, wi, msId);
+    const updated = await removeSetFromWorkout(machineSessions, si, wi);
     setMachineSessions(updated);
   };
 
@@ -310,6 +304,28 @@ const StartTrainingSession: React.FC = () => {
       </IonHeader>
 
       <IonContent className="ion-padding trainingStart">
+        <div style={{ marginBottom: 12 }}>
+          <IonBadge
+            color={
+              syncStatus === 'synced'
+                ? 'success'
+                : syncStatus === 'syncing'
+                  ? 'tertiary'
+                  : syncStatus === 'local'
+                    ? 'warning'
+                    : 'danger'
+            }
+          >
+            {syncStatus === 'synced'
+              ? 'Synced'
+              : syncStatus === 'syncing'
+                ? 'Syncing'
+                : syncStatus === 'local'
+                  ? 'Saved locally'
+                  : 'Offline'}
+          </IonBadge>
+        </div>
+
         {/* Start/End Controls + Alerts */}
         <StartEndControls
           isRunning={isRunning}
@@ -385,7 +401,15 @@ const StartTrainingSession: React.FC = () => {
             handleRemoveSet={handleRemoveSet}
             setSelectedSessionIndex={setSelectedSessionIndex}
             setShowTextModal={setShowTextModal}
-            deleteMachineSession={deleteMachineSession}
+            deleteMachineSession={(machineSessionId, activeSessionId, sessions, setter) => {
+              if (!activeSessionId) return Promise.resolve();
+              return removeMachineFromWorkout(
+                machineSessionId,
+                activeSessionId,
+                sessions,
+                setter
+              );
+            }}
             setMachineSessions={setMachineSessions}
           />
         </div>

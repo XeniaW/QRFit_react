@@ -1,8 +1,8 @@
 import { firestore } from '../firebase';
 import {
   collection,
-  addDoc,
   doc,
+  setDoc,
   updateDoc,
   deleteDoc,
   arrayUnion,
@@ -34,10 +34,8 @@ export const startSession = async (
       user_id: userId,
     };
 
-    const docRef = await addDoc(
-      collection(firestore, 'training_sessions'),
-      session
-    );
+    const docRef = doc(collection(firestore, 'training_sessions'));
+    await setDoc(docRef, session);
     setSessionId(docRef.id);
     setSessionActive(true);
     setTimer(0);
@@ -66,15 +64,18 @@ export const endSession = async (
     const end_date = Timestamp.now();
     const sessionRef = doc(firestore, 'training_sessions', sessionId);
 
+    const batch = writeBatch(firestore);
+
     // Update each machine session with the final set values
     for (const session of machineSessions) {
       const machineRef = doc(firestore, 'machine_sessions', session.id);
-      await updateDoc(machineRef, {
+      batch.update(machineRef, {
         sets: session.sets, // contains edited reps and weights
       });
     }
 
-    await updateDoc(sessionRef, { end_date });
+    batch.update(sessionRef, { end_date });
+    await batch.commit();
 
     setSessionActive(false);
     setMachineSessions([]);
@@ -153,14 +154,14 @@ export const addMachineSession = async (
     };
 
     try {
-      const machineSessionRef = await addDoc(
-        collection(firestore, 'machine_sessions'),
-        machineSession
-      );
+      const machineSessionRef = doc(collection(firestore, 'machine_sessions'));
       const sessionRef = doc(firestore, 'training_sessions', sessionId);
-      await updateDoc(sessionRef, {
+      const batch = writeBatch(firestore);
+      batch.set(machineSessionRef, machineSession);
+      batch.update(sessionRef, {
         machine_sessions: arrayUnion(machineSessionRef.id),
       });
+      await batch.commit();
 
       setMachineSessions(prev => [
         ...prev,
