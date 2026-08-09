@@ -22,12 +22,12 @@ export function startWorkout(userId: string): { sessionId: string; startedAt: nu
   return { sessionId, startedAt };
 }
 
-export function finishWorkout(
+export async function finishWorkout(
   sessionId: string,
   machineSessions: MachineSession[],
   setMachineSessions: MachineSessionSetter
-): void {
-  void endSession(sessionId, () => {}, machineSessions, setMachineSessions);
+): Promise<void> {
+  await endSession(sessionId, () => {}, machineSessions, setMachineSessions);
 }
 
 export async function cancelWorkout(

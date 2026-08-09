@@ -1,0 +1,50 @@
+.set-entry-content {
+  --padding-bottom: 24px;
+}
+
+.set-entry-form {
+  display: grid;
+  gap: 18px;
+  width: min(100%, 520px);
+  margin: 0 auto;
+  padding: 22px 18px;
+}
+
+.set-entry-form__intro {
+  margin: 0 0 2px;
+  color: var(--ion-color-medium-shade);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.set-entry-input {
+  --border-radius: 14px;
+  --padding-start: 14px;
+  --padding-end: 14px;
+  min-height: 66px;
+  font-size: 1.05rem;
+}
+
+.set-entry-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.set-entry-actions ion-button {
+  min-height: 52px;
+  margin: 0;
+  --border-radius: 14px;
+  font-weight: 700;
+}
+
+@media (max-width: 340px) {
+  .set-entry-form {
+    padding-inline: 14px;
+  }
+
+  .set-entry-actions {
+    gap: 8px;
+  }
+}

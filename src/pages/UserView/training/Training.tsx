@@ -24,48 +24,76 @@ import {
 import { useAuth } from '../../../auth';
 import { useHistory } from 'react-router-dom';
 import { useTrainingStore } from '../../../stores/useTrainingStore';
+import {
+  collection,
+  getDocs,
+  limit,
+  orderBy,
+  query,
+  Timestamp,
+  where,
+} from 'firebase/firestore';
+import { firestore } from '../../../firebase';
 
 import './Training.css';
 
-const LAST_COMPLETED_WORKOUT_DATE = 'lastCompletedWorkoutDate';
-
-const getLocalDateKey = () => {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-};
-
-const completedWorkoutToday = () => {
-  const completedDate = localStorage.getItem(LAST_COMPLETED_WORKOUT_DATE);
-  const today = getLocalDateKey();
-
-  if (completedDate && completedDate !== today) {
-    localStorage.removeItem(LAST_COMPLETED_WORKOUT_DATE);
-  }
-
-  return completedDate === today;
-};
-
 const Training: React.FC = () => {
-  const { email } = useAuth();
+  const { email, userId } = useAuth();
   const history = useHistory();
   const sessionId = useTrainingStore(state => state.sessionId);
   const hydrateFromStorage = useTrainingStore(state => state.hydrateFromStorage);
 
   const [showStartPrompt, setShowStartPrompt] = useState(false);
-  const [showCompletedState, setShowCompletedState] = useState(
-    completedWorkoutToday
-  );
+  const [showCompletedState, setShowCompletedState] = useState(false);
+
+  const refreshCompletedState = async () => {
+    if (!userId) {
+      setShowCompletedState(false);
+      return;
+    }
+
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+
+    const startOfTomorrow = new Date(startOfToday);
+    startOfTomorrow.setDate(startOfTomorrow.getDate() + 1);
+
+    try {
+      const sessionsQuery = query(
+        collection(firestore, 'training_sessions'),
+        where('user_id', '==', userId),
+        where('start_date', '>=', Timestamp.fromDate(startOfToday)),
+        where('start_date', '<', Timestamp.fromDate(startOfTomorrow)),
+        orderBy('start_date', 'desc'),
+        limit(20)
+      );
+      const snapshot = await getDocs(sessionsQuery);
+      const hasCompletedWorkout = snapshot.docs.some(
+        session => session.data().end_date != null
+      );
+
+      setShowCompletedState(hasCompletedWorkout);
+
+      // This flag was used by the previous implementation. Removing it keeps
+      // deleted sessions from leaving stale completion state behind.
+      localStorage.removeItem('lastCompletedWorkoutDate');
+    } catch (error) {
+      console.error('Could not check today\'s completed workouts:', error);
+      setShowCompletedState(false);
+    }
+  };
 
   useEffect(() => {
     hydrateFromStorage();
   }, [hydrateFromStorage]);
 
   useIonViewWillEnter(() => {
-    setShowCompletedState(completedWorkoutToday());
+    void refreshCompletedState();
   });
+
+  useEffect(() => {
+    void refreshCompletedState();
+  }, [userId]);
 
   useEffect(() => {
     document.documentElement.style.setProperty(

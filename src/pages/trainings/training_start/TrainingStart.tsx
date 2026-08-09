@@ -9,7 +9,6 @@ import {
   IonModal,
   IonTitle,
   IonIcon,
-  IonBadge,
 } from '@ionic/react';
 import { listOutline, qrCodeOutline } from 'ionicons/icons';
 import { getDoc, doc } from 'firebase/firestore';
@@ -72,7 +71,6 @@ const StartTrainingSession: React.FC = () => {
   const startLocalSession = useTrainingStore(s => s.startLocalSession);
   const finishLocalSession = useTrainingStore(s => s.finishLocalSession);
   const clearLocalSession = useTrainingStore(s => s.clearLocalSession);
-  const syncStatus = useTrainingStore(s => s.syncStatus);
 
   const [machineImages, setMachineImages] = useState<{ [key: string]: string }>(
     {}
@@ -218,13 +216,9 @@ const StartTrainingSession: React.FC = () => {
         err => console.error(err)
       );
     } else if (shouldEnd) {
-      // Finalize locally immediately; Firestore sync continues in the background.
-      finishWorkout(sessionId, machineSessions, setMachineSessions);
-      const now = new Date();
-      const completionDate = `${now.getFullYear()}-${String(
-        now.getMonth() + 1
-      ).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-      localStorage.setItem('lastCompletedWorkoutDate', completionDate);
+      // Wait until the completed session exists in Firestore so the Training
+      // screen can derive Ploppy's state from the real session list.
+      await finishWorkout(sessionId, machineSessions, setMachineSessions);
       finishLocalSession();
       clearWorkoutNotification();
       history.replace('/my/training');
@@ -309,28 +303,6 @@ const StartTrainingSession: React.FC = () => {
       </IonHeader>
 
       <IonContent className="ion-padding trainingStart">
-        <div style={{ marginBottom: 12 }}>
-          <IonBadge
-            color={
-              syncStatus === 'synced'
-                ? 'success'
-                : syncStatus === 'syncing'
-                  ? 'tertiary'
-                  : syncStatus === 'local'
-                    ? 'warning'
-                    : 'danger'
-            }
-          >
-            {syncStatus === 'synced'
-              ? 'Synced'
-              : syncStatus === 'syncing'
-                ? 'Syncing'
-                : syncStatus === 'local'
-                  ? 'Saved locally'
-                  : 'Offline'}
-          </IonBadge>
-        </div>
-
         {/* Start/End Controls + Alerts */}
         <StartEndControls
           isRunning={isRunning}
