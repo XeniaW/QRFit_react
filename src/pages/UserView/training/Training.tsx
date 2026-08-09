@@ -9,14 +9,18 @@ import {
   IonToolbar,
   IonCard,
   IonCardContent,
-  IonText,
   IonIcon,
   IonAlert,
 } from '@ionic/react';
 import React, { useState } from 'react';
-import { add, clipboardOutline, personCircleOutline } from 'ionicons/icons';
+import {
+  add,
+  calendarOutline,
+  clipboardOutline,
+  heartOutline,
+  personCircleOutline,
+} from 'ionicons/icons';
 import { useAuth } from '../../../auth';
-import TrainingSessionsWidget from '../../trainings/training_sessions/TrainingSessionsWidget';
 import { useHistory } from 'react-router-dom';
 
 import './Training.css';
@@ -59,7 +63,7 @@ const Training: React.FC = () => {
                 style={{ height: 50, width: 'auto', display: 'block' }}
               />
               <IonTitle size="small" style={{ padding: 0 }}>
-                Hi, <b>{name}</b>! Ready for a workout?
+                Training
               </IonTitle>
             </div>
 
@@ -76,26 +80,22 @@ const Training: React.FC = () => {
       </IonHeader>
 
       <IonContent fullscreen className="training-content">
-        <IonRow className="ion-padding">
+        <IonRow className="ion-padding training-hero-row">
           <IonCol size="12">
-            <IonCard className="welcome-card">
-              <IonCardContent className="welcome-card__content">
-                <div className="welcome-card__left">
+            <IonCard className="welcome-card ploppy-hero">
+              <IonCardContent className="ploppy-hero__content">
+                <div className="ploppy-hero__mascot" aria-hidden="true">
                   <img
-                    src="/assets/pl_icon/icon_f_matt.png"
-                    alt="PL"
-                    className="welcome-card__logo"
+                    src="/assets/ploppy/ploppy.png"
+                    alt=""
+                    className="ploppy-hero__image"
                   />
                 </div>
 
-                <div className="welcome-card__text">
-                  <IonText>
-                    <div className="welcome-card__subtitle">Welcome back,</div>
-                    <div className="welcome-card__title">{name}</div>
-                    <div className="welcome-card__desc">
-                      Support local animal shelters!
-                    </div>
-                  </IonText>
+                <div className="ploppy-hero__message">
+                  <div className="ploppy-hero__eyebrow">Hi, {name}!</div>
+                  <h1>Ready to move?</h1>
+                  <p>Ploppy is here to cheer you through today&apos;s workout.</p>
                 </div>
               </IonCardContent>
             </IonCard>
@@ -153,33 +153,41 @@ const Training: React.FC = () => {
           </IonCol>
         </IonRow>
 
-        <IonRow className="ion-padding" style={{ paddingTop: 0 }}>
+        <IonRow className="ion-padding training-feed-row" style={{ paddingTop: 0 }}>
           <IonCol size="12">
-            <IonCard className="advisor-card">
-              <IonCardContent className="advisor-card__content">
-                <div className="advisor-card__text">
-                  <div className="advisor-card__title">Muscle Advisor</div>
-                  <div className="advisor-card__desc">
-                    Get a workout suggestion based on your goal.
-                  </div>
+            <section className="training-feed" aria-labelledby="training-feed-title">
+              <div className="training-feed__heading">
+                <div>
+                  <span>Community</span>
+                  <h2 id="training-feed-title">News &amp; inspiration</h2>
                 </div>
+                <span className="training-feed__static-label">Preview</span>
+              </div>
 
-                <IonButton
-                  shape="round"
-                  fill="solid"
-                  color="light"
-                  routerLink="/my/advisor"
-                >
-                  Try now
-                </IonButton>
-              </IonCardContent>
-            </IonCard>
-          </IonCol>
-        </IonRow>
+              <div className="training-feed__cards">
+                <IonCard className="training-news-card">
+                  <div className="training-news-card__visual training-news-card__visual--lilac">
+                    <IonIcon icon={heartOutline} />
+                  </div>
+                  <IonCardContent>
+                    <div className="training-news-card__meta">@pawerlifting · Community</div>
+                    <h3>Strong workouts, softer impact.</h3>
+                    <p>We are preparing ways to support local animal shelters together.</p>
+                  </IonCardContent>
+                </IonCard>
 
-        <IonRow className="ion-padding" style={{ paddingTop: 0 }}>
-          <IonCol size="12">
-            <TrainingSessionsWidget variant="preview" />
+                <IonCard className="training-news-card">
+                  <div className="training-news-card__visual training-news-card__visual--warm">
+                    <IonIcon icon={calendarOutline} />
+                  </div>
+                  <IonCardContent>
+                    <div className="training-news-card__meta">@pawerlifting · Training tip</div>
+                    <h3>Consistency beats intensity.</h3>
+                    <p>A short workout still counts. Add the next one to your calendar.</p>
+                  </IonCardContent>
+                </IonCard>
+              </div>
+            </section>
           </IonCol>
         </IonRow>
 

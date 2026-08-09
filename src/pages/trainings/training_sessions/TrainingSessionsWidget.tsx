@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect, useRef } from 'react';
 import {
   IonList,
   IonItemDivider,
@@ -66,6 +66,8 @@ const TrainingSessionsWidget: React.FC<Props> = ({
   previewVisibleCount = 3,
 }) => {
   const { userId } = useAuth();
+  const mountedRef = useRef(true);
+  const initialLoadStartedRef = useRef(false);
 
   const [trainingSessions, setTrainingSessions] = useState<any[]>([]);
   const [lastVisible, setLastVisible] = useState<any>(null);
@@ -76,6 +78,14 @@ const TrainingSessionsWidget: React.FC<Props> = ({
   >({});
 
   const trainingSessionRef = collection(firestore, 'training_sessions');
+
+  useEffect(() => {
+    mountedRef.current = true;
+
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const fetchTrainingSessions = async (loadMore = false) => {
     if (!userId) {
@@ -100,7 +110,7 @@ const TrainingSessionsWidget: React.FC<Props> = ({
           id: docSnap.id,
         }));
 
-        setTrainingSessions(newSessions);
+        if (mountedRef.current) setTrainingSessions(newSessions);
         return;
       }
 
@@ -127,6 +137,8 @@ const TrainingSessionsWidget: React.FC<Props> = ({
         id: docSnap.id,
       }));
 
+      if (!mountedRef.current) return;
+
       setTrainingSessions(prev =>
         loadMore ? [...prev, ...newSessions] : newSessions
       );
@@ -142,11 +154,27 @@ const TrainingSessionsWidget: React.FC<Props> = ({
   };
 
   useIonViewWillEnter(() => {
+    initialLoadStartedRef.current = true;
     setLastVisible(null);
     setHasMore(true);
     setMusclesBySessionId({});
     fetchTrainingSessions(false);
   });
+
+  // HighscoreContent loads its Firebase data before mounting this widget.
+  // On the Statistics screen that means Ionic's first view-enter event has
+  // already fired, so fetch once on mount when no view-enter load started.
+  useEffect(() => {
+    if (!userId || initialLoadStartedRef.current) return;
+
+    initialLoadStartedRef.current = true;
+    setLastVisible(null);
+    setHasMore(true);
+    setMusclesBySessionId({});
+    fetchTrainingSessions(false);
+    // fetchTrainingSessions intentionally uses the current widget props/state.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId, variant, previewVisibleCount]);
 
   useEffect(() => {
     if (!userId) return;

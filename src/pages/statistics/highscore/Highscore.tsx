@@ -95,7 +95,13 @@ function toSeconds(ts: any): number | null {
  * Embedded version: renders ONLY the statistics content (no IonPage / Header / BackButton).
  * Use this inside the Statistics page.
  */
-export const HighscoreContent: React.FC = () => {
+type HighscoreContentProps = {
+  middleContent?: React.ReactNode;
+};
+
+export const HighscoreContent: React.FC<HighscoreContentProps> = ({
+  middleContent,
+}) => {
   const [loading, setLoading] = useState(true);
 
   const [muscleRange, setMuscleRange] = useState<MuscleRange>('month');
@@ -390,9 +396,7 @@ export const HighscoreContent: React.FC = () => {
   ];
 
   return (
-    <div style={{ padding: 16 }}>
-      <StatsOverview items={items} />
-
+    <div className="statistics-sections">
       <IonCard className="welcome-card">
         <IonCardHeader>
           <IonCardTitle>Muscle Spread</IonCardTitle>
@@ -437,6 +441,10 @@ export const HighscoreContent: React.FC = () => {
           )}
         </IonCardContent>
       </IonCard>
+
+      {middleContent}
+
+      <StatsOverview items={items} />
     </div>
   );
 };

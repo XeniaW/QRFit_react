@@ -1,0 +1,43 @@
+.statistics-content {
+  --padding-bottom: 32px;
+}
+
+.statistics-sections {
+  padding: 16px;
+}
+
+.statistics-sections > .welcome-card:first-child {
+  margin-top: 0;
+}
+
+.statistics-quick-actions {
+  padding: 0;
+  margin: 4px 0 16px;
+}
+
+.statistics-quick-actions ion-col:first-child {
+  padding-left: 0;
+}
+
+.statistics-quick-actions ion-col:last-child {
+  padding-right: 0;
+}
+
+.statistics-quick-actions .quick-card {
+  height: 100%;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.statistics-sessions {
+  margin: 0 4px 22px;
+}
+
+.statistics-sessions .tsw__heading {
+  margin-top: 0;
+}
+
+.statistics-sections .stats-overview-container {
+  margin-left: 0;
+  margin-right: 0;
+}

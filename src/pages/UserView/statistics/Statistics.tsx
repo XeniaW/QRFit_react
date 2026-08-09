@@ -3,7 +3,6 @@ import {
   IonContent,
   IonHeader,
   IonPage,
-  IonTitle,
   IonToolbar,
   IonGrid,
   IonRow,
@@ -11,7 +10,6 @@ import {
   IonCard,
   IonCardContent,
   IonIcon,
-  IonText,
   IonButton,
 } from '@ionic/react';
 import {
@@ -21,6 +19,7 @@ import {
 } from 'ionicons/icons';
 
 import { HighscoreContent } from '../../statistics/highscore/Highscore';
+import TrainingSessionsWidget from '../../trainings/training_sessions/TrainingSessionsWidget';
 
 import './Statistics.css';
 
@@ -59,52 +58,54 @@ const Statistics: React.FC = () => {
         </IonToolbar>
       </IonHeader>
 
-      <IonContent fullscreen>
-        {/* Embedded Highscore directly in the page */}
-        <HighscoreContent />
+      <IonContent fullscreen className="statistics-content">
+        <HighscoreContent
+          middleContent={
+            <>
+              <IonGrid className="statistics-quick-actions">
+                <IonRow>
+                  <IonCol size="6">
+                    <IonCard className="quick-card" routerLink="/my/machines" button>
+                      <IonCardContent className="quick-card__content">
+                        <div className="quick-card__title">Machines</div>
+                        <IonButton
+                          shape="round"
+                          fill="solid"
+                          color="primary"
+                          className="quick-card__roundbtn"
+                          aria-label="Machines"
+                        >
+                          <IonIcon icon={barbellOutline} slot="icon-only" />
+                        </IonButton>
+                      </IonCardContent>
+                    </IonCard>
+                  </IonCol>
 
-        {/* Two quick-cards below */}
-        <IonGrid style={{ padding: 16, paddingTop: 0 }}>
-          <IonRow>
-            <IonCol size="6">
-              <IonCard className="quick-card" routerLink="/my/machines" button>
-                <IonCardContent className="quick-card__content">
-                  <div>
-                    <div className="quick-card__title">Machines</div>
-                  </div>
-                  <IonButton
-                    shape="round"
-                    fill="solid"
-                    color="primary"
-                    className="quick-card__roundbtn"
-                    aria-label="Machines"
-                  >
-                    <IonIcon icon={barbellOutline} slot="icon-only" />
-                  </IonButton>
-                </IonCardContent>
-              </IonCard>
-            </IonCol>
+                  <IonCol size="6">
+                    <IonCard className="quick-card" routerLink="/my/calendar" button>
+                      <IonCardContent className="quick-card__content">
+                        <div className="quick-card__title">Calendar</div>
+                        <IonButton
+                          shape="round"
+                          fill="solid"
+                          color="primary"
+                          className="quick-card__roundbtn"
+                          aria-label="Calendar"
+                        >
+                          <IonIcon icon={calendarOutline} slot="icon-only" />
+                        </IonButton>
+                      </IonCardContent>
+                    </IonCard>
+                  </IonCol>
+                </IonRow>
+              </IonGrid>
 
-            <IonCol size="6">
-              <IonCard className="quick-card" routerLink="/my/calendar" button>
-                <IonCardContent className="quick-card__content">
-                  <div>
-                    <div className="quick-card__title">Calendar</div>
-                  </div>
-                  <IonButton
-                    shape="round"
-                    fill="solid"
-                    color="primary"
-                    className="quick-card__roundbtn"
-                    aria-label="Calendar"
-                  >
-                    <IonIcon icon={calendarOutline} slot="icon-only" />
-                  </IonButton>
-                </IonCardContent>
-              </IonCard>
-            </IonCol>
-          </IonRow>
-        </IonGrid>
+              <section className="statistics-sessions">
+                <TrainingSessionsWidget variant="preview" />
+              </section>
+            </>
+          }
+        />
       </IonContent>
     </IonPage>
   );
