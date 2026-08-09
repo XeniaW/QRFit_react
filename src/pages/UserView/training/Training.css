@@ -170,3 +170,34 @@
     animation: none;
   }
 }
+
+.workout-start-alert .alert-message {
+  padding-top: 4px;
+  text-align: center;
+}
+
+.workout-start-alert .alert-message::before {
+  content: '';
+  display: block;
+  width: 148px;
+  height: 148px;
+  margin: 0 auto 8px;
+  background: var(--ploppy-training-alert-image) center / contain no-repeat;
+  animation: ploppy-prompt-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes ploppy-prompt-pulse {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-3px) scale(1.025);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workout-start-alert .alert-message::before {
+    animation: none;
+  }
+}

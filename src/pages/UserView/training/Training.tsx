@@ -11,8 +11,9 @@ import {
   IonCardContent,
   IonIcon,
   IonAlert,
+  useIonViewWillEnter,
 } from '@ionic/react';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   add,
   calendarOutline,
@@ -22,19 +23,74 @@ import {
 } from 'ionicons/icons';
 import { useAuth } from '../../../auth';
 import { useHistory } from 'react-router-dom';
+import { useTrainingStore } from '../../../stores/useTrainingStore';
 
 import './Training.css';
+
+const LAST_COMPLETED_WORKOUT_DATE = 'lastCompletedWorkoutDate';
+
+const getLocalDateKey = () => {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
+const completedWorkoutToday = () => {
+  const completedDate = localStorage.getItem(LAST_COMPLETED_WORKOUT_DATE);
+  const today = getLocalDateKey();
+
+  if (completedDate && completedDate !== today) {
+    localStorage.removeItem(LAST_COMPLETED_WORKOUT_DATE);
+  }
+
+  return completedDate === today;
+};
 
 const Training: React.FC = () => {
   const { email } = useAuth();
   const history = useHistory();
+  const sessionId = useTrainingStore(state => state.sessionId);
+  const hydrateFromStorage = useTrainingStore(state => state.hydrateFromStorage);
 
   const [showStartPrompt, setShowStartPrompt] = useState(false);
+  const [showCompletedState, setShowCompletedState] = useState(
+    completedWorkoutToday
+  );
+
+  useEffect(() => {
+    hydrateFromStorage();
+  }, [hydrateFromStorage]);
+
+  useIonViewWillEnter(() => {
+    setShowCompletedState(completedWorkoutToday());
+  });
+
+  useEffect(() => {
+    document.documentElement.style.setProperty(
+      '--ploppy-training-alert-image',
+      'url("/assets/ploppy/ploppy-training.png")'
+    );
+
+    return () => {
+      document.documentElement.style.removeProperty(
+        '--ploppy-training-alert-image'
+      );
+    };
+  }, []);
 
   const name =
     (email && email.includes('@') ? email.split('@')[0] : '') || 'Guest';
 
   const handleNewWorkoutClick = () => {
+    const activeSessionId = sessionId || localStorage.getItem('sessionId');
+
+    if (activeSessionId) {
+      history.push('/my/trainingstart');
+      return;
+    }
+
     setShowStartPrompt(true);
   };
 
@@ -86,7 +142,11 @@ const Training: React.FC = () => {
               <IonCardContent className="ploppy-hero__content">
                 <div className="ploppy-hero__mascot" aria-hidden="true">
                   <img
-                    src="/assets/ploppy/ploppy.png"
+                    src={
+                      showCompletedState
+                        ? '/assets/ploppy/ploppy-finished.png'
+                        : '/assets/ploppy/ploppy.png'
+                    }
                     alt=""
                     className="ploppy-hero__image"
                   />
@@ -94,8 +154,12 @@ const Training: React.FC = () => {
 
                 <div className="ploppy-hero__message">
                   <div className="ploppy-hero__eyebrow">Hi, {name}!</div>
-                  <h1>Ready to move?</h1>
-                  <p>Ploppy is here to cheer you through today&apos;s workout.</p>
+                  <h1>{showCompletedState ? 'You made it!' : 'Ready to move?'}</h1>
+                  <p>
+                    {showCompletedState
+                      ? 'Ploppy is happy to see you moving toward your goals.'
+                      : "Ploppy is here to cheer you through today's workout."}
+                  </p>
                 </div>
               </IonCardContent>
             </IonCard>
@@ -195,7 +259,9 @@ const Training: React.FC = () => {
         <IonAlert
           isOpen={showStartPrompt}
           onDidDismiss={() => setShowStartPrompt(false)}
+          cssClass="workout-start-alert"
           header="Are you ready to pump?"
+          message="Ploppy is ready when you are."
           buttons={[
             { text: 'No', role: 'cancel' },
             { text: 'Yes', handler: handleConfirmStart },

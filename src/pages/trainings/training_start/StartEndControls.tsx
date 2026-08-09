@@ -26,7 +26,14 @@ const StartEndControls: React.FC<StartEndControlsProps> = ({
     <>
       {/* End Training as advisor-card above */}
       {isRunning && (
-        <div className="advisorCard advisorCardPurple">
+        <div className="advisorCard trainingProgressCard">
+          <div className="trainingProgressCard__mascot" aria-hidden="true">
+            <img
+              src="/assets/ploppy/ploppy-running.png"
+              alt=""
+              className="trainingProgressCard__image"
+            />
+          </div>
           <div className="advisorCardTitle">Training in progress</div>
           <div className="advisorCardSub">
             Finish when you’re done. Or rage-cancel the whole thing if life

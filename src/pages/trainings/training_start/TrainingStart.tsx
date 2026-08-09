@@ -220,6 +220,11 @@ const StartTrainingSession: React.FC = () => {
     } else if (shouldEnd) {
       // Finalize locally immediately; Firestore sync continues in the background.
       finishWorkout(sessionId, machineSessions, setMachineSessions);
+      const now = new Date();
+      const completionDate = `${now.getFullYear()}-${String(
+        now.getMonth() + 1
+      ).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      localStorage.setItem('lastCompletedWorkoutDate', completionDate);
       finishLocalSession();
       clearWorkoutNotification();
       history.replace('/my/training');
