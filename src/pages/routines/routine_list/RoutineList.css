@@ -1,0 +1,121 @@
+.routines-content {
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --padding-top: 16px;
+  --padding-bottom: 28px;
+}
+
+.routines-intro {
+  display: grid;
+  grid-template-columns: minmax(96px, 34%) 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 8px 20px;
+}
+
+.routines-intro__mascot img {
+  display: block;
+  width: 100%;
+  max-width: 150px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.routines-intro__copy span {
+  color: var(--ion-color-primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.routines-intro__copy h1 {
+  margin: 5px 0 7px;
+  font-size: clamp(1.25rem, 5vw, 1.65rem);
+}
+
+.routines-intro__copy p {
+  margin: 0;
+  color: var(--ion-color-medium-shade);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.routines-list {
+  display: grid;
+  gap: 12px;
+}
+
+.routine-card {
+  margin: 0;
+  border: 1px solid rgba(120, 120, 120, 0.22);
+  border-radius: 16px;
+  box-shadow: none;
+  background: rgba(255, 255, 255, 0.58);
+  cursor: pointer;
+}
+
+.routine-card:focus-visible {
+  outline: 2px solid var(--ion-color-primary);
+  outline-offset: 2px;
+}
+
+.routine-card__content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px 22px;
+  align-items: center;
+  gap: 4px;
+  padding: 16px;
+}
+
+.routine-card__body h2 {
+  margin: 0 0 5px;
+  color: var(--ion-text-color);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.routine-card__body p {
+  margin: 0;
+  overflow: hidden;
+  color: var(--ion-color-medium-shade);
+  font-size: 0.78rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.routine-card__delete {
+  width: 42px;
+  height: 42px;
+  margin: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+}
+
+.routine-card__chevron {
+  color: var(--ion-color-medium);
+  font-size: 1.1rem;
+}
+
+.routines-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 8px 0;
+  padding: 28px 20px;
+  border: 1px dashed rgba(120, 120, 120, 0.32);
+  border-radius: 16px;
+  text-align: center;
+}
+
+.routines-empty span {
+  color: var(--ion-color-medium-shade);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 360px) {
+  .routines-intro {
+    grid-template-columns: 88px 1fr;
+    gap: 10px;
+  }
+}

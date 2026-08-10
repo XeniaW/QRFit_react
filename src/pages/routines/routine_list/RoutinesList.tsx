@@ -5,12 +5,15 @@ import {
   IonTitle,
   IonToolbar,
   IonContent,
-  IonList,
-  IonItem,
-  IonLabel,
   IonButton,
   IonAlert,
+  IonButtons,
+  IonBackButton,
+  IonCard,
+  IonCardContent,
+  IonIcon,
 } from '@ionic/react';
+import { chevronForward, trashOutline } from 'ionicons/icons';
 import {
   collection,
   query,
@@ -23,6 +26,8 @@ import { firestore } from '../../../firebase';
 import { useAuth } from '../../../auth';
 import { useHistory } from 'react-router-dom';
 import { Routine } from '../../../datamodels';
+
+import './RoutineList.css';
 
 const RoutineList: React.FC = () => {
   const { userId } = useAuth();
@@ -73,43 +78,84 @@ const RoutineList: React.FC = () => {
     <IonPage>
       <IonHeader>
         <IonToolbar>
+          <IonButtons slot="start">
+            <IonBackButton defaultHref="/my/training" text="" />
+          </IonButtons>
           <IonTitle>My Routines</IonTitle>
         </IonToolbar>
       </IonHeader>
 
-      <IonContent className="ion-padding">
+      <IonContent className="routines-content">
+        <section className="routines-intro" aria-labelledby="routines-intro-title">
+          <div className="routines-intro__mascot" aria-hidden="true">
+            <img src="/assets/ploppy/ploppy.png" alt="" />
+          </div>
+          <div className="routines-intro__copy">
+            <span>Your workout shortcuts</span>
+            <h1 id="routines-intro-title">What are routines?</h1>
+            <p>
+              Save your favourite machines, exercises and sets, then start the
+              same workout again with one tap.
+            </p>
+          </div>
+        </section>
+
         {routines.length === 0 && (
-          <div style={{ textAlign: 'center', margin: '2rem' }}>
+          <div className="routines-empty">
             <strong>No routines yet</strong>
+            <span>Finish building a workout and save it as a routine.</span>
           </div>
         )}
 
-        <IonList>
+        <div className="routines-list" aria-label="Saved routines">
           {routines.map(routine => (
-            <IonItem
+            <IonCard
               key={routine.id}
-              button
+              className="routine-card"
+              role="button"
+              tabIndex={0}
               onClick={() => history.push(`/my/routines/${routine.id}`)}
+              onKeyDown={event => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  history.push(`/my/routines/${routine.id}`);
+                }
+              }}
             >
-              <IonLabel>
-                <h2>{routine.name}</h2>
-                <p>Created: {formatTimestamp(routine.created_at)}</p>
-              </IonLabel>
+              <IonCardContent className="routine-card__content">
+                <div className="routine-card__body">
+                  <h2>{routine.name}</h2>
+                  <p>
+                    {routine.machineSessions.length}{' '}
+                    {routine.machineSessions.length === 1 ? 'exercise' : 'exercises'}
+                    <span aria-hidden="true"> · </span>
+                    {formatTimestamp(routine.created_at)}
+                  </p>
+                </div>
 
-              <IonButton
-                color="danger"
-                slot="end"
-                onClick={e => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  setConfirmDeleteId(routine.id!);
-                }}
-              >
-                Delete
-              </IonButton>
-            </IonItem>
+                <IonButton
+                  fill="clear"
+                  color="danger"
+                  className="routine-card__delete"
+                  aria-label={`Delete ${routine.name}`}
+                  onClick={e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setConfirmDeleteId(routine.id!);
+                  }}
+                >
+                  <IonIcon icon={trashOutline} slot="icon-only" />
+                </IonButton>
+
+                <IonIcon
+                  icon={chevronForward}
+                  className="routine-card__chevron"
+                  aria-hidden="true"
+                />
+              </IonCardContent>
+            </IonCard>
           ))}
-        </IonList>
+        </div>
 
         {/* Confirmation Alert for Deletion */}
         <IonAlert

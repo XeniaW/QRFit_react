@@ -11,8 +11,14 @@ import {
   IonAccordion,
   IonButton,
   IonAlert,
+  IonButtons,
+  IonBackButton,
+  IonThumbnail,
+  IonImg,
+  IonIcon,
 } from '@ionic/react';
-import { doc, getDoc } from 'firebase/firestore';
+import { play } from 'ionicons/icons';
+import { collection, doc, getDoc, Timestamp } from 'firebase/firestore';
 import { firestore } from '../../../firebase';
 import { useParams, useHistory } from 'react-router';
 import { Routine, MachineSession } from '../../../datamodels';
@@ -24,10 +30,17 @@ import {
 } from '../../../services/TrainingSessionService';
 import { useTrainingStore } from '../../../stores/useTrainingStore';
 
+import './RoutineDetails.css';
+
+const FALLBACK_IMG = '/assets/pl_icon/icon_f_matt.png';
+
 const RoutineDetails: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const [routine, setRoutine] = useState<Routine | null>(null);
   const [machineNames, setMachineNames] = useState<{ [id: string]: string }>(
+    {}
+  );
+  const [machineImages, setMachineImages] = useState<{ [id: string]: string }>(
     {}
   );
   const [showConfirmAlert, setShowConfirmAlert] = useState(false);
@@ -62,6 +75,7 @@ const RoutineDetails: React.FC = () => {
 
       const machineIds = routine.machineSessions.map(ms => ms.machine_ref);
       const newNames: { [key: string]: string } = {};
+      const newImages: { [key: string]: string } = {};
 
       for (const mId of machineIds) {
         if (!mId) continue;
@@ -69,7 +83,10 @@ const RoutineDetails: React.FC = () => {
           const mRef = doc(firestore, 'machines', mId);
           const mSnap = await getDoc(mRef);
           if (mSnap.exists()) {
-            newNames[mId] = mSnap.data().title;
+            const machine = mSnap.data();
+            newNames[mId] = machine.title;
+            const imageUrl = machine.image?.[0]?.downloadURL;
+            if (imageUrl) newImages[mId] = imageUrl;
           } else {
             newNames[mId] = '(Unknown Machine)';
           }
@@ -80,6 +97,7 @@ const RoutineDetails: React.FC = () => {
       }
 
       setMachineNames(newNames);
+      setMachineImages(newImages);
     };
 
     fetchMachineNames();
@@ -99,37 +117,21 @@ const RoutineDetails: React.FC = () => {
     );
     if (!newSessionId) return;
 
-    // 2) Build up all new MachineSession objects by passing in a "real" setter callback.
+    // 2) Build the same machine-session state locally that is written to Firestore.
+    // addMachineSession persists data, but intentionally does not update UI state itself.
     let newMachineSessions: MachineSession[] = [];
-
-    // accumulate must accept either:
-    // - a plain MachineSession[] array, OR
-    // - a function (prev: MachineSession[]) => MachineSession[].
-    // Internally addMachineSession often does: setMachineSessions(prev => [...prev, newSession])
-    const accumulate: React.Dispatch<
-      React.SetStateAction<MachineSession[]>
-    > = value => {
-      if (typeof value === 'function') {
-        // value is (prev: MachineSession[]) => MachineSession[]
-        newMachineSessions = (
-          value as (prev: MachineSession[]) => MachineSession[]
-        )(newMachineSessions);
-      } else {
-        // value is MachineSession[]
-        newMachineSessions = value;
-      }
-    };
+    const noOpSetter: React.Dispatch<React.SetStateAction<MachineSession[]>> =
+      () => {};
 
     for (const ms of routine.machineSessions) {
       const machineRefId = ms.machine_ref;
-      // addMachineSession expects a Machines object, but since it immediately does
-      // doc(firestore, 'machines', machine.id), passing { id: <string> } works:
       const machinePlaceholder = { id: machineRefId } as any;
       const exerciseName = ms.exercise_name ?? '';
+      const machineSessionId = doc(
+        collection(firestore, 'machine_sessions')
+      ).id;
 
       for (const set of ms.sets) {
-        // Pass the current newMachineSessions array and our accumulate setter
-        // Each time addMachineSession creates a session, it calls accumulate(updatedList)
         await addMachineSession(
           userId,
           newSessionId,
@@ -138,12 +140,38 @@ const RoutineDetails: React.FC = () => {
           set.reps,
           set.weight,
           newMachineSessions,
-          accumulate
+          noOpSetter,
+          machineSessionId
         );
+
+        const existingIndex = newMachineSessions.findIndex(
+          session => session.id === machineSessionId
+        );
+
+        if (existingIndex === -1) {
+          newMachineSessions = [
+            ...newMachineSessions,
+            {
+              id: machineSessionId,
+              training_session_id: newSessionId,
+              machine_ref: doc(firestore, 'machines', machineRefId),
+              exercise_name: exerciseName,
+              date_used: Timestamp.now(),
+              sets: [{ ...set }],
+              user_id: userId,
+            },
+          ];
+        } else {
+          newMachineSessions = newMachineSessions.map((session, index) =>
+            index === existingIndex
+              ? { ...session, sets: [...session.sets, { ...set }] }
+              : session
+          );
+        }
       }
     }
 
-    // 4) Start the local session in one place so TrainingStart can render it immediately.
+    // 3) Start the local session in one place so TrainingStart can render it immediately.
     startLocalSession(newSessionId, Date.now());
     setMachineSessionsInStore(newMachineSessions);
 
@@ -156,6 +184,9 @@ const RoutineDetails: React.FC = () => {
       <IonPage>
         <IonHeader>
           <IonToolbar>
+            <IonButtons slot="start">
+              <IonBackButton defaultHref="/my/routines" text="" />
+            </IonButtons>
             <IonTitle>Routine Details</IonTitle>
           </IonToolbar>
         </IonHeader>
@@ -172,14 +203,29 @@ const RoutineDetails: React.FC = () => {
     <IonPage>
       <IonHeader>
         <IonToolbar>
+          <IonButtons slot="start">
+            <IonBackButton defaultHref="/my/routines" text="" />
+          </IonButtons>
           <IonTitle>{routine.name}</IonTitle>
         </IonToolbar>
       </IonHeader>
 
-      <IonContent className="ion-padding">
-        <IonButton expand="block" onClick={() => setShowConfirmAlert(true)}>
-          Start Workout
-        </IonButton>
+      <IonContent className="routine-details-content">
+        <section className="routine-details-hero">
+          <div>
+            <span>Saved workout</span>
+            <h1>{routine.name}</h1>
+            <p>
+              {routine.machineSessions.length}{' '}
+              {routine.machineSessions.length === 1 ? 'exercise' : 'exercises'}{' '}
+              ready to go.
+            </p>
+          </div>
+          <IonButton onClick={() => setShowConfirmAlert(true)}>
+            <IonIcon icon={play} slot="start" />
+            Start workout
+          </IonButton>
+        </section>
 
         <IonAlert
           isOpen={showConfirmAlert}
@@ -202,12 +248,16 @@ const RoutineDetails: React.FC = () => {
           ]}
         />
 
-        <IonAccordionGroup
-          multiple
-          value={routine.machineSessions.map((_, idx) => `routine-${idx}`)}
-        >
+        <div className="routine-details-section-heading">
+          <span>Workout plan</span>
+          <h2>Machines &amp; sets</h2>
+        </div>
+
+        <div className="routine-accordion-card">
+        <IonAccordionGroup>
           {routine.machineSessions.map((ms, idx) => {
             const machineTitle = machineNames[ms.machine_ref] || '(Loading...)';
+            const imageSrc = machineImages[ms.machine_ref] || FALLBACK_IMG;
 
             const exerciseToShow =
               ms.exercise_name &&
@@ -218,26 +268,37 @@ const RoutineDetails: React.FC = () => {
 
             return (
               <IonAccordion key={idx} value={`routine-${idx}`}>
-                <IonItem slot="header" color="light">
-                  <IonLabel>
-                    <strong>Machine:</strong> {machineTitle}
-                    {exerciseToShow && ` - ${exerciseToShow}`}
+                <IonItem slot="header" color="light" className="routine-machine-header">
+                  <IonThumbnail slot="start" className="routine-machine-thumb">
+                    <IonImg src={imageSrc} alt={machineTitle} />
+                  </IonThumbnail>
+                  <IonLabel className="routine-machine-label">
+                    <div className="routine-machine-title">{machineTitle}</div>
+                    <div className="routine-machine-subtitle">
+                      {exerciseToShow || `${ms.sets.length} ${ms.sets.length === 1 ? 'set' : 'sets'}`}
+                    </div>
                   </IonLabel>
                 </IonItem>
 
-                <div className="ion-padding" slot="content">
+                <div className="routine-sets" slot="content">
+                  <div className="routine-set-row routine-set-row--header">
+                    <span>Set</span>
+                    <span>Reps</span>
+                    <span>Weight</span>
+                  </div>
                   {ms.sets.map((set, i) => (
-                    <IonItem key={i} lines="none">
-                      <IonLabel>
-                        Set {i + 1}: {set.reps} reps / {set.weight} kg
-                      </IonLabel>
-                    </IonItem>
+                    <div className="routine-set-row" key={i}>
+                      <span>{i + 1}</span>
+                      <strong>{set.reps}</strong>
+                      <strong>{set.weight} kg</strong>
+                    </div>
                   ))}
                 </div>
               </IonAccordion>
             );
           })}
         </IonAccordionGroup>
+        </div>
       </IonContent>
     </IonPage>
   );
