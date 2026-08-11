@@ -14,8 +14,8 @@ import {
 import {
   personCircleOutline,
   cubeOutline,
-  barbellOutline,
   calendarOutline,
+  chevronForwardOutline,
 } from 'ionicons/icons';
 
 import './Advisor.css';
@@ -82,51 +82,46 @@ const Advisor: React.FC = () => {
         <IonRow className="advisor-tools">
           <IonCol>
             <IonCard
-              className="quick-card advisor-tool advisor-tool--lilac"
-              routerLink="/my/machines"
-              button
-            >
-              <IonCardContent className="quick-card__content">
-                <div>
-                  <div className="quick-card__title">Machines</div>
-                </div>
-
-                <div className="advisor-tool__icon" aria-hidden="true">
-                  <IonIcon icon={barbellOutline} />
-                </div>
-              </IonCardContent>
-            </IonCard>
-          </IonCol>
-
-          <IonCol>
-            <IonCard
-              className="quick-card advisor-tool advisor-tool--warm"
+              className="advisor-tool"
               routerLink="/my/advisor/model"
               button
             >
-              <IonCardContent className="quick-card__content">
-                <div>
-                  <div className="quick-card__title">3D Model</div>
-                </div>
-
+              <IonCardContent>
                 <div className="advisor-tool__icon" aria-hidden="true">
                   <IonIcon icon={cubeOutline} />
                 </div>
+                <div>
+                  <span>Muscle map</span>
+                  <h3>Explore the 3D model</h3>
+                  <p>
+                    Choose a body area and find exercises for those muscles.
+                  </p>
+                </div>
+                <IonIcon
+                  icon={chevronForwardOutline}
+                  className="advisor-tool__arrow"
+                  aria-hidden="true"
+                />
               </IonCardContent>
             </IonCard>
           </IonCol>
 
           <IonCol>
-            <IonCard
-              className="quick-card advisor-tool advisor-tool--rose"
-              routerLink="/my/calendar"
-              button
-            >
-              <IonCardContent className="quick-card__content">
-                <div className="quick-card__title">Calendar</div>
+            <IonCard className="advisor-tool" routerLink="/my/calendar" button>
+              <IonCardContent>
                 <div className="advisor-tool__icon" aria-hidden="true">
                   <IonIcon icon={calendarOutline} />
                 </div>
+                <div>
+                  <span>Wellbeing log</span>
+                  <h3>Mood &amp; cycle calendar</h3>
+                  <p>Keep workout, mood, cycle, and personal notes together.</p>
+                </div>
+                <IonIcon
+                  icon={chevronForwardOutline}
+                  className="advisor-tool__arrow"
+                  aria-hidden="true"
+                />
               </IonCardContent>
             </IonCard>
           </IonCol>

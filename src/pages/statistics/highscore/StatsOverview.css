@@ -42,10 +42,12 @@
 }
 
 .stats-overview-heading span {
+  display: block;
   color: var(--ion-color-primary);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.07em;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 

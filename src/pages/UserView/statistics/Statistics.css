@@ -22,10 +22,14 @@
   );
 }
 
-.statistics-card-heading span {
+.statistics-card-heading span,
+.statistics-machine-card span,
+.statistics-sessions .tsw__headingBlock > span {
+  display: block;
   color: var(--ion-color-primary);
   font-size: 0.72rem;
   font-weight: 700;
+  line-height: 1.2;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -66,14 +70,6 @@
 
 .statistics-machine-card__icon ion-icon {
   font-size: 1.35rem;
-}
-
-.statistics-machine-card span {
-  color: var(--ion-color-primary);
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
 }
 
 .statistics-machine-card h2 {
