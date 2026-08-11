@@ -398,8 +398,9 @@ export const HighscoreContent: React.FC<HighscoreContentProps> = ({
   return (
     <div className="statistics-sections">
       <IonCard className="welcome-card">
-        <IonCardHeader>
-          <IonCardTitle>Muscle Spread</IonCardTitle>
+        <IonCardHeader className="statistics-card-heading">
+          <span>Training balance</span>
+          <IonCardTitle>Muscle spread</IonCardTitle>
         </IonCardHeader>
         <IonCardContent>
           <IonText className="welcome-card__text">

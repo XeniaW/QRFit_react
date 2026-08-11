@@ -4,19 +4,49 @@
 }
 
 .tsw__heading {
-  margin: 0 0 4px 0;
-  font-size: 18px;
-  font-weight: 600;
+  margin: 4px 0 0;
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.tsw__headingBlock {
+  margin: 0 4px 4px;
+}
+
+.tsw__headingBlock > span {
+  color: var(--ion-color-primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .tsw__cards {
   display: grid;
-  gap: 10px;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(245px, 82%);
+  gap: 12px;
+  overflow-x: auto;
+  padding: 0 2px 8px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.tsw__cards::-webkit-scrollbar {
+  display: none;
 }
 
 .tsw__card {
   margin: 0;
   border-radius: 18px;
+  scroll-snap-align: start;
+  box-shadow: none;
+  background: linear-gradient(
+    135deg,
+    rgba(185, 162, 232, 0.32),
+    rgba(255, 255, 255, 0.62)
+  );
 }
 
 .tsw__cardContent {

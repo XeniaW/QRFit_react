@@ -10,27 +10,91 @@
   margin-top: 0;
 }
 
-.statistics-quick-actions {
-  padding: 0;
-  margin: 4px 0 16px;
+.statistics-sections > .welcome-card:first-child {
+  overflow: hidden;
+  border: 1px solid rgba(120, 120, 120, 0.18);
+  border-radius: 18px;
+  box-shadow: none;
+  background: linear-gradient(
+    145deg,
+    rgba(216, 204, 240, 0.36),
+    rgba(255, 255, 255, 0.72)
+  );
 }
 
-.statistics-quick-actions ion-col:first-child {
-  padding-left: 0;
+.statistics-card-heading span {
+  color: var(--ion-color-primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-.statistics-quick-actions ion-col:last-child {
-  padding-right: 0;
+.statistics-card-heading ion-card-title {
+  margin-top: 4px;
+  font-size: 1.3rem;
 }
 
-.statistics-quick-actions .quick-card {
-  height: 100%;
-  margin-top: 0;
-  margin-bottom: 0;
+.statistics-machine-card {
+  margin: 30px 0;
+  border-radius: 18px;
+  box-shadow: none;
+  background: linear-gradient(
+    135deg,
+    rgba(190, 218, 209, 0.58),
+    rgba(185, 162, 232, 0.2)
+  );
+}
+
+.statistics-machine-card ion-card-content {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 22px;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+}
+
+.statistics-machine-card__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  color: white;
+  background: linear-gradient(135deg, #b9a2e8, #8269b5);
+}
+
+.statistics-machine-card__icon ion-icon {
+  font-size: 1.35rem;
+}
+
+.statistics-machine-card span {
+  color: var(--ion-color-primary);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.statistics-machine-card h2 {
+  margin: 3px 0 4px;
+  font-size: 1rem;
+}
+
+.statistics-machine-card p {
+  margin: 0;
+  color: var(--ion-color-medium-shade);
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
+.statistics-machine-card__arrow {
+  color: var(--ion-color-medium);
+  font-size: 1.1rem;
 }
 
 .statistics-sessions {
-  margin: 0 4px 22px;
+  margin: 0 4px 32px;
 }
 
 .statistics-sessions .tsw__heading {

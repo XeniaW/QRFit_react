@@ -347,7 +347,10 @@ const TrainingSessionsWidget: React.FC<Props> = ({
 
     return (
       <div className="tsw">
-        <h2 className="tsw__heading">Last training sessions</h2>
+        <div className="tsw__headingBlock">
+          <span>Workout history</span>
+          <h2 className="tsw__heading">Last training sessions</h2>
+        </div>
 
         <div className="tsw__cards">
           {visible.map(session => {

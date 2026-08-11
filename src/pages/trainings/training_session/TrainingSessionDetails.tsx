@@ -9,7 +9,21 @@ import {
   IonButtons,
   IonBackButton,
   IonToast,
+  IonAccordion,
+  IonAccordionGroup,
+  IonIcon,
+  IonImg,
+  IonItem,
+  IonLabel,
+  IonThumbnail,
 } from '@ionic/react';
+import {
+  barbellOutline,
+  bookmarkOutline,
+  bodyOutline,
+  timeOutline,
+  trashOutline,
+} from 'ionicons/icons';
 import { useEffect, useMemo, useState } from 'react';
 import { firestore } from '../../../firebase';
 import { doc, getDoc, DocumentReference } from 'firebase/firestore';
@@ -26,6 +40,9 @@ import {
   MachineSession,
 } from '../../../datamodels';
 import { saveRoutine } from '../../../services/RoutineService';
+import './TrainingSessionDetails.css';
+
+const FALLBACK_IMG = '/assets/pl_icon/icon_f_matt.png';
 
 interface MachineDetails {
   machine: Machines;
@@ -50,6 +67,10 @@ const TrainingSessionDetails: React.FC = () => {
 
   const history = useHistory();
   const { userId } = useAuth();
+
+  useEffect(() => {
+    console.debug('[TrainingSessionDetails] Session ID:', id);
+  }, [id]);
 
   useEffect(() => {
     const fetchSession = async () => {
@@ -207,83 +228,123 @@ const TrainingSessionDetails: React.FC = () => {
       <IonHeader>
         <IonToolbar>
           <IonButtons slot="start">
-            <IonBackButton defaultHref="/" />
+            <IonBackButton defaultHref="/my/statistics" text="" />
           </IonButtons>
-          <IonTitle>Training Session Details</IonTitle>
+          <IonTitle>Workout Details</IonTitle>
         </IonToolbar>
       </IonHeader>
 
-      <IonContent fullscreen>
-        <h2>Session ID: {id}</h2>
+      <IonContent fullscreen className="session-details-content">
+        <section className="session-summary" aria-label="Workout summary">
+          <span className="session-summary__eyebrow">Completed workout</span>
+          <h1>{formattedStartDate}</h1>
+          <div className="session-summary__stats">
+            <div>
+              <IonIcon icon={timeOutline} aria-hidden="true" />
+              <span>Duration</span>
+              <strong>{duration}</strong>
+            </div>
+            <div>
+              <IonIcon icon={barbellOutline} aria-hidden="true" />
+              <span>Exercises</span>
+              <strong>{machineDetails.length}</strong>
+            </div>
+          </div>
+          <div className="session-summary__muscles">
+            <IonIcon icon={bodyOutline} aria-hidden="true" />
+            <div>
+              <span>Muscles trained</span>
+              <strong>{sessionMusclesText}</strong>
+            </div>
+          </div>
+        </section>
 
-        <p>
-          <strong>Date:</strong> {formattedStartDate}
-        </p>
-        <p>
-          <strong>Duration:</strong> {duration}
-        </p>
-
-        {/* Added: muscles trained for the whole session */}
-        <p>
-          <strong>Muscles trained:</strong> {sessionMusclesText}
-        </p>
-
-        <p>
-          <strong>Machines:</strong>
-        </p>
+        <div className="session-section-heading">
+          <span>Workout log</span>
+          <h2>Machines &amp; sets</h2>
+        </div>
 
         {machineDetails.length > 0 ? (
-          <ul>
+          <div className="session-accordion-card">
+            <IonAccordionGroup>
             {machineDetails.map(
-              ({ machine, sets, exerciseName, musclesTrained }) => {
-                const showExerciseName =
+              ({ machine, sets, exerciseName }, machineIndex) => {
+                const subtitle =
                   exerciseName && exerciseName !== machine.title
-                    ? ` - ${exerciseName}`
-                    : '';
+                    ? exerciseName
+                    : `${sets.length} ${sets.length === 1 ? 'set' : 'sets'}`;
 
-                const musclesText =
-                  musclesTrained.length > 0 ? musclesTrained.join(', ') : '-';
+                const imageSrc =
+                  machine.image?.[0]?.downloadURL || FALLBACK_IMG;
 
                 return (
-                  <li key={machine.id}>
-                    <p>
-                      <strong>
-                        {machine.title || 'Unnamed Machine'}
-                        {showExerciseName}
-                      </strong>
-                    </p>
+                  <IonAccordion
+                    key={`${machine.id}-${machineIndex}`}
+                    value={`machine-${machineIndex}`}
+                  >
+                    <IonItem slot="header" color="light" className="session-machine-header">
+                      <IonThumbnail slot="start" className="session-machine-thumb">
+                        <IonImg
+                          src={imageSrc}
+                          alt={machine.title || 'Workout machine'}
+                        />
+                      </IonThumbnail>
+                      <IonLabel className="session-machine-label">
+                        <div className="session-machine-title">
+                          {machine.title || 'Unnamed Machine'}
+                        </div>
+                        <div className="session-machine-subtitle">{subtitle}</div>
+                      </IonLabel>
+                    </IonItem>
 
-                    {sets.length > 0 ? (
-                      <ul>
-                        {sets.map(set => (
-                          <li key={set.set_number}>
-                            Set {set.set_number}: {set.reps} reps, {set.weight}{' '}
-                            kg
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p>No sets recorded.</p>
-                    )}
-                  </li>
+                    <div className="session-sets" slot="content">
+                      <div className="session-set-row session-set-row--header">
+                        <span>Set</span>
+                        <span>Reps</span>
+                        <span>Weight</span>
+                      </div>
+                      {sets.length > 0 ? (
+                        sets.map((set, setIndex) => (
+                          <div className="session-set-row" key={`${set.set_number}-${setIndex}`}>
+                            <span>{set.set_number || setIndex + 1}</span>
+                            <strong>{set.reps}</strong>
+                            <strong>{set.weight} kg</strong>
+                          </div>
+                        ))
+                      ) : (
+                        <p className="session-sets__empty">No sets recorded.</p>
+                      )}
+                    </div>
+                  </IonAccordion>
                 );
               }
             )}
-          </ul>
+            </IonAccordionGroup>
+          </div>
         ) : (
-          <p>No machines added for this session.</p>
+          <div className="session-empty">No machines were recorded for this workout.</div>
         )}
 
-        <IonButton
-          onClick={() => setShowSaveAlert(true)}
-          disabled={machineDetails.length === 0}
-        >
-          Save as Routine
-        </IonButton>
+        <div className="session-actions">
+          <IonButton
+            expand="block"
+            onClick={() => setShowSaveAlert(true)}
+            disabled={machineDetails.length === 0}
+          >
+            <IonIcon icon={bookmarkOutline} slot="start" />
+            Save as routine
+          </IonButton>
 
-        <IonButton color="danger" onClick={() => setShowDeleteAlert(true)}>
-          Delete Session
-        </IonButton>
+          <IonButton
+            expand="block"
+            fill="outline"
+            color="danger"
+            onClick={() => setShowDeleteAlert(true)}
+          >
+            <IonIcon icon={trashOutline} slot="start" />
+            Delete workout
+          </IonButton>
+        </div>
 
         <IonAlert
           isOpen={showDeleteAlert}

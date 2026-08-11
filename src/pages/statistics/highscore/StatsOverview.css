@@ -1,46 +1,115 @@
 .stats-snap-container {
-  display: flex;
-  overflow-x: scroll; /* always show the horizontal scrollbar */
-  overflow-y: hidden; /* prevent vertical scroll */
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(220px, 78%);
   gap: 12px;
-  padding: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 2px 8px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
 
-/* Optional: make the track/thumb a bit more visible */
 .stats-snap-container::-webkit-scrollbar {
-  height: 8px; /* set scrollbar thickness */
+  display: none;
 }
 
-.stats-snap-container::-webkit-scrollbar-track {
-  background: #f1f1f1;
-}
-
-.stats-snap-container::-webkit-scrollbar-thumb {
-  background: #888;
-  border-radius: 4px;
-}
-
-/* Remove any hiding rules */
-.stats-snap-container {
-  -ms-overflow-style: auto; /* IE/Edge */
-  scrollbar-width: auto; /* Firefox */
-}
 .stats-overview-container {
+  margin-top: 0;
   margin-bottom: 16px !important;
+  overflow: hidden;
+  background: linear-gradient(
+    145deg,
+    rgba(246, 240, 251, 0.9),
+    rgba(255, 255, 255, 0.65)
+  );
 }
+
+.stats-overview-heading {
+  display: grid;
+  grid-template-columns: minmax(92px, 32%) 1fr;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 8px;
+}
+
+.stats-overview-heading img {
+  display: block;
+  width: 100%;
+  max-width: 145px;
+  height: auto;
+}
+
+.stats-overview-heading span {
+  color: var(--ion-color-primary);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.stats-overview-heading ion-card-title {
+  margin-top: 4px;
+  font-size: 1.3rem;
+}
+
+.stats-overview-heading p {
+  margin: 6px 0 0;
+  color: var(--ion-color-medium-shade);
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.stats-overview-content {
+  padding-top: 4px;
+}
+
+.stats-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 138px;
+  margin: 0;
+  scroll-snap-align: start;
+  box-shadow: none;
+}
+
+.stats-card .stats-card__title {
+  color: var(--ion-text-color);
+  font-size: 0.82rem;
+  line-height: 1.3;
+}
+
 .stats-overview-container .stats-card__content {
-  font-size: 18px;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding-top: 4px;
+  font-size: 1.15rem;
+  font-weight: 700;
   text-align: center;
 }
 
-/* each stat “card” */
-.stats-card {
-  flex: 0 0 50%; /* three cards per viewport */
-  scroll-snap-align: start;
-  min-width: 0; /* don’t allow flex items to overflow */
+.stats-card--tone-1 {
+  background: linear-gradient(
+    135deg,
+    rgba(185, 162, 232, 0.54),
+    rgba(130, 105, 181, 0.18)
+  );
 }
-.stats-card .stats-card__title {
-  color: var(--ion-color-primary-contrast);
+
+.stats-card--tone-2 {
+  background: linear-gradient(
+    135deg,
+    rgba(235, 201, 166, 0.6),
+    rgba(201, 137, 105, 0.18)
+  );
+}
+
+.stats-card--tone-3 {
+  background: linear-gradient(
+    135deg,
+    rgba(190, 218, 209, 0.62),
+    rgba(109, 169, 151, 0.18)
+  );
 }

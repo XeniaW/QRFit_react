@@ -4,9 +4,6 @@ import {
   IonHeader,
   IonPage,
   IonToolbar,
-  IonGrid,
-  IonRow,
-  IonCol,
   IonCard,
   IonCardContent,
   IonIcon,
@@ -14,7 +11,7 @@ import {
 } from '@ionic/react';
 import {
   barbellOutline,
-  calendarOutline,
+  chevronForwardOutline,
   personCircleOutline,
 } from 'ionicons/icons';
 
@@ -62,43 +59,28 @@ const Statistics: React.FC = () => {
         <HighscoreContent
           middleContent={
             <>
-              <IonGrid className="statistics-quick-actions">
-                <IonRow>
-                  <IonCol size="6">
-                    <IonCard className="quick-card" routerLink="/my/machines" button>
-                      <IonCardContent className="quick-card__content">
-                        <div className="quick-card__title">Machines</div>
-                        <IonButton
-                          shape="round"
-                          fill="solid"
-                          color="primary"
-                          className="quick-card__roundbtn"
-                          aria-label="Machines"
-                        >
-                          <IonIcon icon={barbellOutline} slot="icon-only" />
-                        </IonButton>
-                      </IonCardContent>
-                    </IonCard>
-                  </IonCol>
-
-                  <IonCol size="6">
-                    <IonCard className="quick-card" routerLink="/my/calendar" button>
-                      <IonCardContent className="quick-card__content">
-                        <div className="quick-card__title">Calendar</div>
-                        <IonButton
-                          shape="round"
-                          fill="solid"
-                          color="primary"
-                          className="quick-card__roundbtn"
-                          aria-label="Calendar"
-                        >
-                          <IonIcon icon={calendarOutline} slot="icon-only" />
-                        </IonButton>
-                      </IonCardContent>
-                    </IonCard>
-                  </IonCol>
-                </IonRow>
-              </IonGrid>
+              <IonCard
+                className="statistics-machine-card"
+                routerLink="/my/machines"
+                button
+              >
+                <IonCardContent>
+                  <div className="statistics-machine-card__icon">
+                    <IonIcon icon={barbellOutline} />
+                  </div>
+                  <div>
+                    <span>Exercise library</span>
+                    <h2>Browse machines</h2>
+                    <p>
+                      Review equipment and the muscles each exercise targets.
+                    </p>
+                  </div>
+                  <IonIcon
+                    icon={chevronForwardOutline}
+                    className="statistics-machine-card__arrow"
+                  />
+                </IonCardContent>
+              </IonCard>
 
               <section className="statistics-sessions">
                 <TrainingSessionsWidget variant="preview" />
