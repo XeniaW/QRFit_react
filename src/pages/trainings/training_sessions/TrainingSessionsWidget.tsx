@@ -1,14 +1,10 @@
 import React, { useMemo, useState, useEffect, useRef } from 'react';
+import { IonButton, IonCard, IonCardContent, IonIcon } from '@ionic/react';
 import {
-  IonList,
-  IonItemDivider,
-  IonItem,
-  IonRow,
-  IonCol,
-  IonButton,
-  IonCard,
-  IonCardContent,
-} from '@ionic/react';
+  bodyOutline,
+  chevronForwardOutline,
+  timeOutline,
+} from 'ionicons/icons';
 import { useAuth } from '../../../auth';
 import {
   collection,
@@ -323,14 +319,10 @@ const TrainingSessionsWidget: React.FC<Props> = ({
       const [dayA, monA, yrA] = a.split('.');
       const [dayB, monB, yrB] = b.split('.');
       const dateA = new Date(`${yrA}-${monA}-${dayA}`);
-      const dateB = new Date(`${yrB}-${monB}-${yrB}`); // <-- (see note below)
+      const dateB = new Date(`${yrB}-${monB}-${dayB}`);
       return dateB.getTime() - dateA.getTime();
     });
   }, [groupedSessions]);
-
-  // NOTE: I left your original logic alone, but you have a bug above:
-  // new Date(`${yrB}-${monB}-${yrB}`) should be `${yrB}-${monB}-${dayB}`.
-  // If you want, fix it in your codebase. I'm not "changing functions unnecessarily".
 
   const flattenedSessions = useMemo(() => {
     const out: any[] = [];
@@ -404,63 +396,85 @@ const TrainingSessionsWidget: React.FC<Props> = ({
   }
 
   return (
-    <>
-      <IonList>
-        {sortedDates.map(dateKey => (
-          <React.Fragment key={dateKey}>
-            <IonItemDivider key={`divider-${dateKey}`}>
-              {dateKey}
-            </IonItemDivider>
+    <div className="sessions-history">
+      {sortedDates.length > 0 ? (
+        <div className="sessions-history__groups">
+          {sortedDates.map(dateKey => (
+            <section className="sessions-history__group" key={dateKey}>
+              <h2>{dateKey}</h2>
 
-            {(groupedSessions[dateKey] || []).map(session => {
-              const startDate = convertFirestoreTimestampToDate(
-                session.start_date
-              );
-              const endDate = convertFirestoreTimestampToDate(session.end_date);
+              <div className="sessions-history__cards">
+                {(groupedSessions[dateKey] || []).map(session => {
+                  const startDate = convertFirestoreTimestampToDate(
+                    session.start_date
+                  );
+                  const endDate = convertFirestoreTimestampToDate(
+                    session.end_date
+                  );
 
-              const formattedStartDate = startDate
-                ? startDate.toLocaleString()
-                : 'No Start Date';
+                  const formattedStartTime = startDate
+                    ? startDate.toLocaleTimeString([], {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })
+                    : 'Time unavailable';
 
-              const duration =
-                startDate && endDate
-                  ? calculateDuration(startDate, endDate)
-                  : 'Duration not available';
+                  const duration =
+                    startDate && endDate
+                      ? calculateDuration(startDate, endDate)
+                      : 'Duration not available';
 
-              return (
-                <IonItem
-                  key={session.id}
-                  routerLink={`/my/sessions/${session.id}`}
-                >
-                  <IonRow style={{ width: '100%' }}>
-                    <IonCol size="10">
-                      <p>
-                        <strong>Start Date:</strong> {formattedStartDate}
-                      </p>
-
-                      <p>
-                        <strong>Muscles trained:</strong>{' '}
-                        {musclesTextFor(session.id)}
-                      </p>
-
-                      <p>
-                        <strong>Duration:</strong> {duration}
-                      </p>
-                    </IonCol>
-                  </IonRow>
-                </IonItem>
-              );
-            })}
-          </React.Fragment>
-        ))}
-      </IonList>
+                  return (
+                    <IonCard
+                      key={session.id}
+                      className="sessions-history__card"
+                      button
+                      routerLink={`/my/sessions/${session.id}`}
+                    >
+                      <IonCardContent>
+                        <div className="sessions-history__time">
+                          <span>Workout</span>
+                          <strong>{formattedStartTime}</strong>
+                        </div>
+                        <div className="sessions-history__details">
+                          <div>
+                            <IonIcon icon={timeOutline} aria-hidden="true" />
+                            <span>{duration}</span>
+                          </div>
+                          <div>
+                            <IonIcon icon={bodyOutline} aria-hidden="true" />
+                            <span>{musclesTextFor(session.id)}</span>
+                          </div>
+                        </div>
+                        <IonIcon
+                          icon={chevronForwardOutline}
+                          className="sessions-history__arrow"
+                          aria-hidden="true"
+                        />
+                      </IonCardContent>
+                    </IonCard>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
+      ) : (
+        <div className="sessions-history__empty">
+          Your completed workouts will appear here.
+        </div>
+      )}
 
       {hasMore && (
-        <IonButton expand="block" onClick={() => fetchTrainingSessions(true)}>
+        <IonButton
+          expand="block"
+          className="sessions-history__load-more"
+          onClick={() => fetchTrainingSessions(true)}
+        >
           Load More
         </IonButton>
       )}
-    </>
+    </div>
   );
 };
 

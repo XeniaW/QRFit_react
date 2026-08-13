@@ -67,5 +67,145 @@
 
 /* ensure the "Show more" is full width and visually consistent */
 .tsw__showMoreBtn {
+  min-height: 46px;
   margin-top: 2px;
+  --border-radius: 14px;
+  font-weight: 700;
+}
+
+.training-sessions-page {
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --padding-top: 18px;
+  --padding-bottom: 32px;
+}
+
+.training-sessions-page__heading {
+  margin: 0 4px 26px;
+}
+
+.training-sessions-page__heading > span {
+  color: var(--ion-color-primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.training-sessions-page__heading h1 {
+  margin: 5px 0 7px;
+  font-size: 1.55rem;
+}
+
+.training-sessions-page__heading p {
+  margin: 0;
+  color: var(--ion-color-medium-shade);
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+
+.sessions-history__groups {
+  display: grid;
+  gap: 28px;
+}
+
+.sessions-history__group h2 {
+  margin: 0 4px 10px;
+  color: var(--ion-color-medium-shade);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sessions-history__cards {
+  display: grid;
+  gap: 12px;
+}
+
+.sessions-history__card {
+  margin: 0;
+  border: 1px solid rgba(120, 120, 120, 0.18);
+  border-radius: 18px;
+  box-shadow: none;
+  background: linear-gradient(
+    135deg,
+    rgba(190, 218, 209, 0.42),
+    rgba(185, 162, 232, 0.16)
+  );
+}
+
+.sessions-history__card ion-card-content {
+  display: grid;
+  grid-template-columns: minmax(74px, 0.75fr) minmax(0, 2fr) 22px;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+}
+
+.sessions-history__time {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sessions-history__time span {
+  color: var(--ion-color-primary);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.sessions-history__time strong {
+  font-size: 1.05rem;
+}
+
+.sessions-history__details {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.sessions-history__details > div {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: var(--ion-color-medium-shade);
+  font-size: 0.76rem;
+}
+
+.sessions-history__details ion-icon {
+  color: var(--ion-color-primary);
+  font-size: 1rem;
+}
+
+.sessions-history__details span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sessions-history__arrow {
+  color: var(--ion-color-medium);
+  font-size: 1.1rem;
+}
+
+.sessions-history__empty {
+  padding: 30px 18px;
+  border: 1px dashed rgba(120, 120, 120, 0.3);
+  border-radius: 18px;
+  color: var(--ion-color-medium-shade);
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+.sessions-history__load-more {
+  min-height: 46px;
+  margin: 22px 0 0;
+  --border-radius: 14px;
+  font-weight: 700;
 }

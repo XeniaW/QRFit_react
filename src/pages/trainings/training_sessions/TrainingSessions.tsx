@@ -17,13 +17,18 @@ const TrainingSessions: React.FC = () => {
       <IonHeader>
         <IonToolbar>
           <IonButtons slot="start">
-            <IonBackButton defaultHref="/" />
+            <IonBackButton defaultHref="/my/statistics" text="" />
           </IonButtons>
-          <IonTitle size="large">Training Sessions</IonTitle>
+          <IonTitle>Workout History</IonTitle>
         </IonToolbar>
       </IonHeader>
 
-      <IonContent fullscreen>
+      <IonContent fullscreen className="training-sessions-page">
+        <div className="training-sessions-page__heading">
+          <span>Your progress</span>
+          <h1>Training sessions</h1>
+          <p>Look back at your workouts, exercises, and trained muscles.</p>
+        </div>
         <TrainingSessionsWidget variant="page" />
       </IonContent>
     </IonPage>
