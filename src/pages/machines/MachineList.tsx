@@ -1,152 +1,247 @@
 import {
+  IonBackButton,
+  IonButton,
+  IonButtons,
+  IonCard,
+  IonCardContent,
+  IonChip,
   IonContent,
   IonHeader,
-  IonButtons,
-  IonBackButton,
+  IonIcon,
   IonPage,
+  IonSearchbar,
   IonTitle,
   IonToolbar,
-  IonList,
-  IonItem,
-  IonSelect,
-  IonSelectOption,
-  IonLabel,
-  IonButton,
 } from '@ionic/react';
-import { IonImg, IonThumbnail } from '@ionic/react';
-
+import {
+  addOutline,
+  barbellOutline,
+  chevronForwardOutline,
+  closeOutline,
+} from 'ionicons/icons';
 import './MachineList.css';
 import { firestore } from '../../firebase';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { collection, getDocs } from 'firebase/firestore';
-
 import { useLocation } from 'react-router-dom';
+import { Machines } from '../../datamodels';
+
+const FALLBACK_IMG = '/assets/pl_icon/icon_f_matt.png';
 
 const MachineList: React.FC = () => {
-  const [machines, setMachines] = useState<any[]>([]);
-  const [selectedMuscles, setSelectedMuscles] = useState<string[]>([]);
-
-  const machineRef = collection(firestore, 'machines');
-
+  const [machines, setMachines] = useState<Machines[]>([]);
+  const [selectedMuscle, setSelectedMuscle] = useState('');
+  const [search, setSearch] = useState('');
+  const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
   const location = useLocation();
-  const params = new URLSearchParams(location.search);
-  const muscleParam = params.get('muscle') || '';
+  const muscleParam = new URLSearchParams(location.search).get('muscle') || '';
   const hasActiveSession = Boolean(localStorage.getItem('sessionId'));
 
   useEffect(() => {
     let isMounted = true;
-
-    const getMachines = async () => {
-      const data = await getDocs(machineRef);
+    getDocs(collection(firestore, 'machines')).then(data => {
       if (isMounted) {
-        setMachines(data.docs.map(doc => ({ ...doc.data(), id: doc.id })));
+        setMachines(
+          data.docs.map(machineDoc => ({
+            ...machineDoc.data(),
+            id: machineDoc.id,
+          })) as Machines[]
+        );
       }
-    };
-
-    getMachines();
-
+    });
     return () => {
       isMounted = false;
     };
-  }, [machineRef]);
+  }, []);
 
-  // when machines load (or on first render), if there’s a muscleParam, preselect it
   useEffect(() => {
-    if (muscleParam) {
-      setSelectedMuscles([muscleParam]);
-    }
+    if (muscleParam) setSelectedMuscle(muscleParam);
   }, [muscleParam]);
 
-  // Collect all unique muscles from the fetched machines
-  const muscleSet = new Set<string>();
-  machines.forEach(machine => {
-    if (Array.isArray(machine.exercises)) {
-      machine.exercises.forEach((exercise: any) => {
-        if (Array.isArray(exercise.muscles)) {
-          exercise.muscles.forEach(muscle => muscleSet.add(muscle));
-        }
-      });
-    }
-  });
-  const muscleOptions = Array.from(muscleSet);
-
-  const filteredMachines =
-    selectedMuscles.length === 0
-      ? machines
-      : machines.filter(machine =>
-          machine.exercises?.some((exercise: any) =>
-            // Check if the exercise's muscles array
-            // includes at least one muscle from the user's selection
-            selectedMuscles.some(m => exercise.muscles.includes(m))
+  const muscleOptions = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          machines.flatMap(machine =>
+            (machine.exercises || []).flatMap(
+              exercise => exercise.muscles || []
+            )
           )
-        );
+        )
+      ).sort(),
+    [machines]
+  );
+
+  const filteredMachines = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return machines
+      .filter(machine =>
+        selectedMuscle
+          ? machine.exercises?.some(exercise =>
+              exercise.muscles?.includes(selectedMuscle)
+            )
+          : true
+      )
+      .filter(machine =>
+        term
+          ? machine.title.toLowerCase().includes(term) ||
+            machine.exercises?.some(
+              exercise =>
+                exercise.name.toLowerCase().includes(term) ||
+                exercise.muscles?.some(muscle =>
+                  muscle.toLowerCase().includes(term)
+                )
+            )
+          : true
+      )
+      .sort((a, b) => a.title.localeCompare(b.title));
+  }, [machines, search, selectedMuscle]);
+
+  const imageUrlFor = (machine: Machines) => {
+    const image = machine.image as any;
+    if (Array.isArray(image)) return image[0]?.downloadURL || '';
+    return image?.downloadURL || '';
+  };
 
   return (
     <IonPage>
       <IonHeader>
         <IonToolbar>
           <IonButtons slot="start">
-            <IonBackButton defaultHref="/" />
+            <IonBackButton defaultHref="/my/advisor" text="" />
           </IonButtons>
-          <IonTitle size="large">Machines</IonTitle>
+          <IonTitle>Machines</IonTitle>
         </IonToolbar>
       </IonHeader>
 
-      <IonContent fullscreen>
-        {/* Multi-Select Muscle Filter */}
-        <IonItem>
-          <IonLabel>Filter by Muscle</IonLabel>
-          <IonSelect
-            multiple={true}
-            value={selectedMuscles}
-            placeholder="Select muscle(s)"
-            onIonChange={e => {
-              // e.detail.value is an array of selected muscle strings
-              setSelectedMuscles(e.detail.value);
-            }}
-          >
-            {muscleOptions.map(muscle => (
-              <IonSelectOption key={muscle} value={muscle}>
-                {muscle}
-              </IonSelectOption>
-            ))}
-          </IonSelect>
-        </IonItem>
+      <IonContent fullscreen className="machine-list-content">
+        <section className="machine-list-intro">
+          <div className="machine-list-intro__copy">
+            <span>Exercise library</span>
+            <h1>Find your machine</h1>
+            <p>Search by equipment or choose the muscle you want to train.</p>
+          </div>
+          <img
+            src="/assets/ploppy/ploppy-advisor-idea.png"
+            alt="Ploppy has a training idea"
+          />
+        </section>
 
-        {/* Filtered Machines */}
-        <IonList>
+        <IonSearchbar
+          className="machine-search"
+          value={search}
+          debounce={150}
+          placeholder="Search machines, exercises or muscles"
+          onIonInput={event => setSearch(event.detail.value || '')}
+        />
+
+        <div className="machine-muscle-filters" aria-label="Filter by muscle">
+          <IonChip
+            className={!selectedMuscle ? 'is-selected' : ''}
+            onClick={() => setSelectedMuscle('')}
+          >
+            All
+          </IonChip>
+          {muscleOptions.map(muscle => (
+            <IonChip
+              key={muscle}
+              className={selectedMuscle === muscle ? 'is-selected' : ''}
+              onClick={() =>
+                setSelectedMuscle(current => (current === muscle ? '' : muscle))
+              }
+            >
+              {muscle}
+              {selectedMuscle === muscle && <IonIcon icon={closeOutline} />}
+            </IonChip>
+          ))}
+        </div>
+
+        <div className="machine-list-heading">
+          <h2>{selectedMuscle || 'All machines'}</h2>
+          <span>{filteredMachines.length} found</span>
+        </div>
+
+        <div className="machine-card-list">
           {filteredMachines.map(machine => {
-            const imageUrl = machine.image?.[0]?.downloadURL;
+            const imageUrl = imageUrlFor(machine);
+            const muscles = Array.from(
+              new Set(
+                (machine.exercises || []).flatMap(
+                  exercise => exercise.muscles || []
+                )
+              )
+            );
             return (
-              <IonItem
+              <IonCard
                 button
+                className="machine-list-card"
                 key={machine.id}
                 routerLink={`/my/machines/${machine.id}`}
               >
-                <IonThumbnail slot="start">
-                  <IonImg
-                    src={imageUrl || 'assets/pl_icon/icon_f_matt.png'} // fallback to default Ionic icon
-                    alt={machine.title}
-                  />
-                </IonThumbnail>
-                <IonLabel>{machine.title}</IonLabel>
-                {hasActiveSession && (
-                  <IonButton
-                    slot="end"
-                    fill="outline"
-                    onClick={e => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      window.location.href = `/my/trainingstart?addMachine=${machine.id}`;
-                    }}
-                  >
-                    Add
-                  </IonButton>
-                )}
-              </IonItem>
+                <IonCardContent>
+                  <div className="machine-list-card__visual">
+                    {imageUrl && !brokenImages[machine.id] ? (
+                      <img
+                        src={imageUrl}
+                        alt={machine.title}
+                        onError={() =>
+                          setBrokenImages(current => ({
+                            ...current,
+                            [machine.id]: true,
+                          }))
+                        }
+                      />
+                    ) : (
+                      <img src={FALLBACK_IMG} alt="" className="is-fallback" />
+                    )}
+                  </div>
+                  <div className="machine-list-card__copy">
+                    <h3>{machine.title}</h3>
+                    <p>
+                      {machine.exercises?.length || 0}{' '}
+                      {machine.exercises?.length === 1
+                        ? 'exercise'
+                        : 'exercises'}
+                    </p>
+                    <div className="machine-list-card__muscles">
+                      {muscles.slice(0, 3).map(muscle => (
+                        <span key={muscle}>{muscle}</span>
+                      ))}
+                    </div>
+                  </div>
+                  {hasActiveSession ? (
+                    <IonButton
+                      className="machine-list-card__add"
+                      fill="solid"
+                      aria-label={`Add ${machine.title} to workout`}
+                      onClick={event => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        window.location.href = `/my/trainingstart?addMachine=${machine.id}`;
+                      }}
+                    >
+                      <IonIcon icon={addOutline} slot="icon-only" />
+                    </IonButton>
+                  ) : (
+                    <IonIcon
+                      icon={chevronForwardOutline}
+                      className="machine-list-card__arrow"
+                      aria-hidden="true"
+                    />
+                  )}
+                </IonCardContent>
+              </IonCard>
             );
           })}
-        </IonList>
+        </div>
+
+        {!filteredMachines.length && (
+          <div className="machine-list-empty">
+            <IonIcon icon={barbellOutline} />
+            <strong>No machines found</strong>
+            <span>Try another search or muscle filter.</span>
+          </div>
+        )}
       </IonContent>
     </IonPage>
   );

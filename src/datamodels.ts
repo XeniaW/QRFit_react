@@ -12,8 +12,16 @@ export interface Machines {
 }
 
 export interface Exercise {
+  id?: string;
   name: string;
   muscles: string[]; // Array of muscles targeted
+  video?: {
+    provider?: 'youtube';
+    videoId?: string;
+    sourceUrl?: string;
+    channelName?: string;
+    status?: 'active' | 'missing' | 'broken' | 'replacement_needed';
+  };
 }
 
 export interface SetDetail {

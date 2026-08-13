@@ -1,0 +1,268 @@
+.machine-detail-content {
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --padding-top: 18px;
+  --padding-bottom: 32px;
+}
+.machine-detail-hero {
+  display: grid;
+  grid-template-columns: minmax(104px, 34%) 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 18px;
+  background: linear-gradient(
+    135deg,
+    rgba(190, 218, 209, 0.52),
+    rgba(185, 162, 232, 0.2)
+  );
+}
+.machine-detail-hero__image {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.15;
+  overflow: hidden;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.72);
+}
+.machine-detail-hero__image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.machine-detail-hero__image img.is-fallback {
+  width: 72%;
+  height: 72%;
+  object-fit: contain;
+  opacity: 0.65;
+}
+.machine-detail-hero span,
+.machine-detail-heading span,
+.machine-exercise-card__chart-heading span {
+  color: var(--ion-color-primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.machine-detail-hero h1 {
+  margin: 5px 0 6px;
+  font-size: clamp(1.3rem, 5vw, 1.7rem);
+  line-height: 1.1;
+}
+.machine-detail-hero p {
+  margin: 0;
+  color: var(--ion-color-medium-shade);
+  font-size: 0.8rem;
+}
+.machine-detail-heading {
+  margin: 26px 4px 11px;
+}
+.machine-detail-heading h2 {
+  margin: 4px 0 0;
+  font-size: 1.3rem;
+}
+.machine-exercise-list {
+  display: grid;
+  gap: 14px;
+}
+.machine-exercise-card {
+  margin: 0;
+  border: 1px solid rgba(120, 120, 120, 0.18);
+  border-radius: 18px;
+  box-shadow: none;
+  background: rgba(255, 255, 255, 0.62);
+}
+.machine-exercise-card ion-card-content {
+  padding: 17px;
+}
+.machine-exercise-card__heading h3 {
+  margin: 8px 0 0;
+  color: var(--ion-text-color);
+  font-size: 1.05rem;
+}
+.machine-exercise-card__muscles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.machine-exercise-card__muscles span {
+  padding: 4px 8px;
+  border-radius: 999px;
+  color: var(--ion-color-primary-shade);
+  font-size: 0.68rem;
+  font-weight: 600;
+  background: rgba(var(--ion-color-primary-rgb), 0.1);
+}
+.machine-exercise-card__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 16px;
+}
+.machine-exercise-card__actions ion-button {
+  min-height: 43px;
+  margin: 0;
+  --border-radius: 13px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.machine-exercise-card__chart {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(120, 120, 120, 0.16);
+}
+.machine-exercise-card__chart-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+.machine-exercise-card__chart-heading h4 {
+  margin: 4px 0 0;
+  color: var(--ion-text-color);
+  font-size: 1rem;
+}
+.machine-exercise-card__legend {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ion-color-medium-shade);
+  font-size: 0.68rem;
+}
+.machine-exercise-card__legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--ion-color-primary);
+}
+.machine-exercise-card__chart-help {
+  margin: 8px 0 6px;
+  color: var(--ion-color-medium-shade);
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+.progress-chart__ranges {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+  margin: 14px 0 12px;
+  padding: 4px;
+  border-radius: 13px;
+  background: rgba(var(--ion-color-primary-rgb), 0.07);
+}
+.progress-chart__ranges button {
+  min-height: 34px;
+  border: 0;
+  border-radius: 10px;
+  color: var(--ion-color-medium-shade);
+  background: transparent;
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+.progress-chart__ranges button.is-selected {
+  color: var(--ion-color-primary-contrast);
+  background: var(--ion-color-primary);
+}
+.progress-chart__summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 4px;
+}
+.progress-chart__summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 7px;
+  border-radius: 12px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.55);
+}
+.progress-chart__summary span {
+  color: var(--ion-color-medium-shade);
+  font-size: 0.62rem;
+  line-height: 1.2;
+}
+.progress-chart__summary strong {
+  overflow: hidden;
+  font-size: 0.76rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.progress-chart__summary strong.is-positive {
+  color: var(--ion-color-primary-shade);
+}
+.progress-chart__empty {
+  padding: 34px 12px 20px;
+  color: var(--ion-color-medium-shade);
+  font-size: 0.8rem;
+  text-align: center;
+}
+.machine-exercise-card__chart ion-text {
+  display: block;
+  padding: 24px 8px 12px;
+  font-size: 0.82rem;
+  text-align: center;
+}
+.exercise-video-modal {
+  --border-radius: 20px 20px 0 0;
+}
+.exercise-video-content {
+  --padding-start: 18px;
+  --padding-end: 18px;
+  --padding-top: 22px;
+}
+.exercise-video-consent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 26px 18px;
+  text-align: center;
+}
+.exercise-video-consent > ion-icon {
+  color: var(--ion-color-primary);
+  font-size: 3rem;
+}
+.exercise-video-consent h2 {
+  margin: 14px 0 8px;
+  font-size: 1.3rem;
+}
+.exercise-video-consent p {
+  margin: 0 0 22px;
+  color: var(--ion-color-medium-shade);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+.exercise-video-consent ion-button {
+  width: 100%;
+  --border-radius: 14px;
+}
+.exercise-video-frame {
+  display: grid;
+  place-items: center;
+  min-height: calc(100vh - 80px);
+}
+.exercise-video-frame iframe {
+  width: min(100%, 430px);
+  height: min(75vh, 760px);
+  min-height: 420px;
+  border: 0;
+  border-radius: 18px;
+  background: #000;
+}
+@media (max-width: 370px) {
+  .machine-exercise-card__actions {
+    grid-template-columns: 1fr;
+  }
+  .machine-detail-hero {
+    grid-template-columns: 98px 1fr;
+    gap: 11px;
+    padding: 13px;
+  }
+}
