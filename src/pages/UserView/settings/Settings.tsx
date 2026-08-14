@@ -39,6 +39,8 @@ const LANG_KEY = 'pl_lang';
 const Settings: React.FC = () => {
   const [lang, setLang] = useState<'en' | 'de'>('en');
   const [showDeleteAlert, setShowDeleteAlert] = useState(false);
+  const [showExportAlert, setShowExportAlert] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const importInput = useRef<HTMLInputElement>(null);
 
@@ -89,13 +91,21 @@ const Settings: React.FC = () => {
   const handleExport = async () => {
     const uid = auth.currentUser?.uid;
     if (!uid) return;
-    const blob = new Blob([await exportLocalData(uid)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = `pawerlifting-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    anchor.click();
-    URL.revokeObjectURL(url);
+    setIsExporting(true);
+    try {
+      const blob = new Blob([await exportLocalData(uid)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = `pawerlifting-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      anchor.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      alert('Could not export your local data. Please try again.');
+    } finally {
+      setIsExporting(false);
+      setShowExportAlert(false);
+    }
   };
 
   const handleImport = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -249,15 +259,32 @@ const Settings: React.FC = () => {
         {/* Support */}
         <IonRow className="ion-padding" style={{ paddingTop: 0 }}>
           <IonCol size="12">
-            <IonCard className="advisor-card">
-              <IonCardContent className="advisor-card__content">
+            <IonCard className="advisor-card backup-card">
+              <IonCardContent className="advisor-card__content backup-card__content">
                 <div className="advisor-card__text">
                   <div className="advisor-card__title">Local data backup</div>
                   <div className="advisor-card__desc">Export or restore workouts, routines, calendar logs and statistics as JSON.</div>
                 </div>
-                <div className="dangerzone-actions">
-                  <IonButton fill="outline" onClick={handleExport}><IonIcon icon={downloadOutline} slot="start" />Export</IonButton>
-                  <IonButton fill="outline" onClick={() => importInput.current?.click()}><IonIcon icon={cloudUploadOutline} slot="start" />Import</IonButton>
+                <div className="backup-card__actions">
+                  <IonButton
+                    expand="block"
+                    color="light"
+                    fill="solid"
+                    disabled={isExporting}
+                    onClick={() => setShowExportAlert(true)}
+                  >
+                    <IonIcon icon={downloadOutline} slot="start" />
+                    {isExporting ? 'Exporting…' : 'Export'}
+                  </IonButton>
+                  <IonButton
+                    expand="block"
+                    color="light"
+                    fill="outline"
+                    onClick={() => importInput.current?.click()}
+                  >
+                    <IonIcon icon={cloudUploadOutline} slot="start" />
+                    Import
+                  </IonButton>
                   <input ref={importInput} type="file" accept="application/json,.json" hidden onChange={handleImport} />
                 </div>
               </IonCardContent>
@@ -348,6 +375,23 @@ const Settings: React.FC = () => {
             </IonCard>
           </IonCol>
         </IonRow>
+
+        <IonAlert
+          isOpen={showExportAlert}
+          onDidDismiss={() => setShowExportAlert(false)}
+          header="Export local data?"
+          message="This creates a JSON backup containing your workouts, sets, routines, calendar logs and statistics. Keep the file somewhere private."
+          buttons={[
+            { text: 'Cancel', role: 'cancel' },
+            {
+              text: 'Export backup',
+              handler: () => {
+                void handleExport();
+                return false;
+              },
+            },
+          ]}
+        />
 
         <IonAlert
           isOpen={showDeleteAlert}
