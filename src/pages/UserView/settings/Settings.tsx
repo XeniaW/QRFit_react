@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   IonRow,
   IonCol,
@@ -28,7 +28,11 @@ import {
   logoInstagram,
   paperPlaneOutline,
   languageOutline,
+  downloadOutline,
+  cloudUploadOutline,
 } from 'ionicons/icons';
+import { exportLocalData, importLocalData } from '../../../services/LocalDataTransferService';
+import { localDatabase } from '../../../storage/LocalDatabase';
 
 const LANG_KEY = 'pl_lang';
 
@@ -36,6 +40,7 @@ const Settings: React.FC = () => {
   const [lang, setLang] = useState<'en' | 'de'>('en');
   const [showDeleteAlert, setShowDeleteAlert] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const importInput = useRef<HTMLInputElement>(null);
 
   // TODO: replace with your real links
   const TELEGRAM_URL = 'https://t.me/your_channel_or_bot';
@@ -81,6 +86,32 @@ const Settings: React.FC = () => {
     // If you later wire i18n, trigger it here.
   };
 
+  const handleExport = async () => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    const blob = new Blob([await exportLocalData(uid)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `pawerlifting-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImport = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const uid = auth.currentUser?.uid;
+    const file = event.target.files?.[0];
+    if (!uid || !file) return;
+    try {
+      const count = await importLocalData(uid, await file.text());
+      alert(`Imported ${count} local records.`);
+    } catch (error: any) {
+      alert(error?.message || 'Could not import this backup.');
+    } finally {
+      event.target.value = '';
+    }
+  };
+
   const deleteAccountAndData = async () => {
     const user = auth.currentUser;
     if (!user) return;
@@ -111,6 +142,8 @@ const Settings: React.FC = () => {
       } catch {
         // ignore if missing
       }
+
+      await localDatabase.clearUser(uid);
 
       await deleteUser(user);
 
@@ -207,6 +240,25 @@ const Settings: React.FC = () => {
                     onIonChange={e => handleLanguageToggle(!!e.detail.checked)}
                     aria-label="Language toggle EN/DE"
                   />
+                </div>
+              </IonCardContent>
+            </IonCard>
+          </IonCol>
+        </IonRow>
+
+        {/* Support */}
+        <IonRow className="ion-padding" style={{ paddingTop: 0 }}>
+          <IonCol size="12">
+            <IonCard className="advisor-card">
+              <IonCardContent className="advisor-card__content">
+                <div className="advisor-card__text">
+                  <div className="advisor-card__title">Local data backup</div>
+                  <div className="advisor-card__desc">Export or restore workouts, routines, calendar logs and statistics as JSON.</div>
+                </div>
+                <div className="dangerzone-actions">
+                  <IonButton fill="outline" onClick={handleExport}><IonIcon icon={downloadOutline} slot="start" />Export</IonButton>
+                  <IonButton fill="outline" onClick={() => importInput.current?.click()}><IonIcon icon={cloudUploadOutline} slot="start" />Import</IonButton>
+                  <input ref={importInput} type="file" accept="application/json,.json" hidden onChange={handleImport} />
                 </div>
               </IonCardContent>
             </IonCard>

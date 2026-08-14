@@ -18,7 +18,7 @@ import {
   IonIcon,
 } from '@ionic/react';
 import { play } from 'ionicons/icons';
-import { collection, doc, getDoc, Timestamp } from 'firebase/firestore';
+import { doc, getDoc, Timestamp } from 'firebase/firestore';
 import { firestore } from '../../../firebase';
 import { useParams, useHistory } from 'react-router';
 import { Routine, MachineSession } from '../../../datamodels';
@@ -29,6 +29,7 @@ import {
   addMachineSession,
 } from '../../../services/TrainingSessionService';
 import { useTrainingStore } from '../../../stores/useTrainingStore';
+import { createLocalId, routineRepository } from '../../../repositories/LocalRepositories';
 
 import './RoutineDetails.css';
 
@@ -54,10 +55,9 @@ const RoutineDetails: React.FC = () => {
     const fetchRoutine = async () => {
       try {
         if (!id) return;
-        const docRef = doc(firestore, 'routines', id);
-        const snap = await getDoc(docRef);
-        if (snap.exists()) {
-          setRoutine({ id: snap.id, ...snap.data() } as Routine);
+        const found = await routineRepository.get(id);
+        if (found) {
+          setRoutine(found);
         } else {
           console.log('No routine found with id:', id);
         }
@@ -127,9 +127,7 @@ const RoutineDetails: React.FC = () => {
       const machineRefId = ms.machine_ref;
       const machinePlaceholder = { id: machineRefId } as any;
       const exerciseName = ms.exercise_name ?? '';
-      const machineSessionId = doc(
-        collection(firestore, 'machine_sessions')
-      ).id;
+      const machineSessionId = createLocalId();
 
       for (const set of ms.sets) {
         await addMachineSession(

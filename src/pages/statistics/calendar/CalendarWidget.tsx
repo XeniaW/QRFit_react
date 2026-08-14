@@ -12,16 +12,9 @@ import {
 import { settingsOutline } from 'ionicons/icons';
 import Calendar from 'react-calendar';
 import 'react-calendar/dist/Calendar.css';
-import {
-  collection,
-  doc,
-  getDocs,
-  query,
-  setDoc,
-  where,
-} from 'firebase/firestore';
-import { auth, firestore } from '../../../firebase';
-import { CalendarLog, TrainingSessions } from '../../../datamodels';
+import { auth } from '../../../firebase';
+import { calendarRepository, workoutRepository } from '../../../repositories/LocalRepositories';
+import { CalendarLog } from '../../../datamodels';
 
 import CycleDayReview from './CycleDayReview';
 import CalendarLegend from './CalendarLegend';
@@ -81,23 +74,10 @@ const CalendarWidget: React.FC = () => {
   useEffect(() => {
     if (!userId) return;
     (async () => {
-      const logSnap = await getDocs(
-        query(
-          collection(firestore, 'calendar_logs'),
-          where('user_id', '==', userId)
-        )
-      );
-      setLogs(logSnap.docs.map(d => d.data() as CalendarLog));
-
-      const sessionSnap = await getDocs(
-        query(
-          collection(firestore, 'training_sessions'),
-          where('user_id', '==', userId)
-        )
-      );
+      setLogs(await calendarRepository.list(userId));
+      const sessions = await workoutRepository.list(userId);
       const dates = new Set<string>();
-      sessionSnap.forEach(ds => {
-        const data = ds.data() as TrainingSessions;
+      sessions.forEach(data => {
         if (data.start_date) {
           const { seconds, nanoseconds = 0 } = data.start_date as any;
           const dt = new Date(seconds * 1000 + nanoseconds / 1e6);
@@ -174,15 +154,8 @@ const CalendarWidget: React.FC = () => {
       ...(note.trim() && { note: note.trim() }),
       ...(onPeriod && { on_period: true }),
     };
-    await setDoc(doc(firestore, 'calendar_logs', `${userId}_${ds}`), newLog);
-    // reload
-    const snap = await getDocs(
-      query(
-        collection(firestore, 'calendar_logs'),
-        where('user_id', '==', userId)
-      )
-    );
-    setLogs(snap.docs.map(d => d.data() as CalendarLog));
+    await calendarRepository.save(newLog);
+    setLogs(await calendarRepository.list(userId));
     setShowLogModal(false);
   };
 

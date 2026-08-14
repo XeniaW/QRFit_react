@@ -1,5 +1,4 @@
-import { firestore } from '../firebase';
-import { deleteDoc, doc, getDoc, updateDoc } from 'firebase/firestore';
+import { machineSessionRepository, workoutRepository } from '../repositories/LocalRepositories';
 
 /**
  * Convert Firestore Timestamp to JavaScript Date
@@ -50,14 +49,11 @@ export const calculateDuration = (startDate: Date, endDate: Date) => {
 export const deleteTrainingSession = async (id: string, userId: string) => {
   try {
     // Step 1: Fetch the training session document
-    const sessionRef = doc(firestore, 'training_sessions', id);
-    const sessionDoc = await getDoc(sessionRef);
-
-    if (!sessionDoc.exists()) {
+    const sessionData = await workoutRepository.get(id);
+    if (!sessionData) {
       throw new Error(`Training session with ID ${id} does not exist.`);
     }
 
-    const sessionData = sessionDoc.data();
     if (sessionData.user_id !== userId) {
       console.error('Unauthorized deletion attempt');
       return;
@@ -76,12 +72,7 @@ export const deleteTrainingSession = async (id: string, userId: string) => {
     // Step 2: Delete each machine session
     const deleteMachineSessionPromises = machineSessionIds.map(
       async machineSessionId => {
-        const machineSessionRef = doc(
-          firestore,
-          'machine_sessions',
-          machineSessionId
-        );
-        await deleteDoc(machineSessionRef);
+        await machineSessionRepository.delete(machineSessionId);
         console.log(`Deleted machine session with ID: ${machineSessionId}`);
       }
     );
@@ -89,7 +80,7 @@ export const deleteTrainingSession = async (id: string, userId: string) => {
     await Promise.all(deleteMachineSessionPromises);
 
     // Step 3: Delete the training session document
-    await deleteDoc(sessionRef);
+    await workoutRepository.delete(id, userId);
     console.log(
       `Training session with ID ${id} deleted successfully along with its machine sessions for user ${userId}.`
     );
@@ -127,11 +118,8 @@ export const addSet = async (
   updatedSessions[sessionIndex].sets.push(newSet);
 
   // Update Firestore with the new set
-  const sessionRef = doc(firestore, 'machine_sessions', machineSessionId);
   try {
-    await updateDoc(sessionRef, {
-      sets: updatedSessions[sessionIndex].sets,
-    });
+    await machineSessionRepository.save(updatedSessions[sessionIndex]);
   } catch (error) {
     console.error('Error updating sets in Firestore:', error);
     throw error;
@@ -167,11 +155,8 @@ export const removeSet = async (
   });
 
   // Update Firestore with the updated sets
-  const sessionRef = doc(firestore, 'machine_sessions', machineSessionId);
   try {
-    await updateDoc(sessionRef, {
-      sets: session.sets,
-    });
+    await machineSessionRepository.save(session);
   } catch (error) {
     console.error('Error updating sets in Firestore:', error);
     throw error;

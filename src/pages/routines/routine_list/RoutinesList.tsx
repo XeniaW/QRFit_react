@@ -14,15 +14,7 @@ import {
   IonIcon,
 } from '@ionic/react';
 import { chevronForward, trashOutline } from 'ionicons/icons';
-import {
-  collection,
-  query,
-  where,
-  onSnapshot,
-  deleteDoc,
-  doc,
-} from 'firebase/firestore';
-import { firestore } from '../../../firebase';
+import { routineRepository } from '../../../repositories/LocalRepositories';
 import { useAuth } from '../../../auth';
 import { useHistory } from 'react-router-dom';
 import { Routine } from '../../../datamodels';
@@ -37,24 +29,9 @@ const RoutineList: React.FC = () => {
 
   useEffect(() => {
     if (!userId) return;
-    const routinesRef = collection(firestore, 'routines');
-    const q = query(routinesRef, where('user_id', '==', userId));
-
-    const unsubscribe = onSnapshot(
-      q,
-      snapshot => {
-        const fetched: Routine[] = [];
-        snapshot.forEach(docSnap => {
-          fetched.push({ id: docSnap.id, ...docSnap.data() } as Routine);
-        });
-        setRoutines(fetched);
-      },
-      error => {
-        console.error('Error fetching routines:', error);
-      }
-    );
-
-    return () => unsubscribe();
+    let cancelled = false;
+    routineRepository.list(userId).then(rows => { if (!cancelled) setRoutines(rows); }).catch(error => console.error('Error fetching routines:', error));
+    return () => { cancelled = true; };
   }, [userId]);
 
   const formatTimestamp = (timestamp?: {
@@ -67,8 +44,8 @@ const RoutineList: React.FC = () => {
 
   const handleDelete = async (routineId: string) => {
     try {
-      await deleteDoc(doc(firestore, 'routines', routineId));
-      // onSnapshot will update list automatically
+      await routineRepository.delete(routineId);
+      setRoutines(current => current.filter(routine => routine.id !== routineId));
     } catch (error) {
       console.error('Error deleting routine:', error);
     }

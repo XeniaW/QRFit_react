@@ -6,20 +6,8 @@ import {
   timeOutline,
 } from 'ionicons/icons';
 import { useAuth } from '../../../auth';
-import {
-  collection,
-  getDocs,
-  query,
-  where,
-  orderBy,
-  limit,
-  startAfter,
-  doc,
-  getDoc,
-  DocumentReference,
-  Timestamp,
-} from 'firebase/firestore';
-import { firestore } from '../../../firebase';
+import { getDoc, DocumentReference, Timestamp } from 'firebase/firestore';
+import { machineSessionRepository, workoutRepository } from '../../../repositories/LocalRepositories';
 import { useIonViewWillEnter } from '@ionic/react';
 import {
   convertFirestoreTimestampToDate,
@@ -73,8 +61,6 @@ const TrainingSessionsWidget: React.FC<Props> = ({
     Record<string, string[]>
   >({});
 
-  const trainingSessionRef = collection(firestore, 'training_sessions');
-
   useEffect(() => {
     mountedRef.current = true;
 
@@ -92,46 +78,13 @@ const TrainingSessionsWidget: React.FC<Props> = ({
     try {
       const isPreview = variant === 'preview';
 
+      const allSessions = await workoutRepository.list(userId);
       if (isPreview) {
-        const sessionsQuery = query(
-          trainingSessionRef,
-          where('user_id', '==', userId),
-          orderBy('start_date', 'desc'),
-          limit(previewVisibleCount)
-        );
-
-        const snapshot = await getDocs(sessionsQuery);
-        const newSessions = snapshot.docs.map(docSnap => ({
-          ...docSnap.data(),
-          id: docSnap.id,
-        }));
-
-        if (mountedRef.current) setTrainingSessions(newSessions);
+        if (mountedRef.current) setTrainingSessions(allSessions.slice(0, previewVisibleCount));
         return;
       }
-
-      let sessionsQuery = query(
-        trainingSessionRef,
-        where('user_id', '==', userId),
-        orderBy('start_date', 'desc'),
-        limit(PAGE_SIZE)
-      );
-
-      if (loadMore && lastVisible) {
-        sessionsQuery = query(
-          trainingSessionRef,
-          where('user_id', '==', userId),
-          orderBy('start_date', 'desc'),
-          startAfter(lastVisible),
-          limit(PAGE_SIZE)
-        );
-      }
-
-      const snapshot = await getDocs(sessionsQuery);
-      const newSessions = snapshot.docs.map(docSnap => ({
-        ...docSnap.data(),
-        id: docSnap.id,
-      }));
+      const offset = loadMore ? Number(lastVisible || 0) : 0;
+      const newSessions = allSessions.slice(offset, offset + PAGE_SIZE);
 
       if (!mountedRef.current) return;
 
@@ -139,11 +92,8 @@ const TrainingSessionsWidget: React.FC<Props> = ({
         loadMore ? [...prev, ...newSessions] : newSessions
       );
 
-      setLastVisible(snapshot.docs[snapshot.docs.length - 1]);
-
-      if (snapshot.docs.length < PAGE_SIZE) {
-        setHasMore(false);
-      }
+      setLastVisible(offset + newSessions.length);
+      setHasMore(offset + newSessions.length < allSessions.length);
     } catch (error) {
       console.error('Error fetching training sessions:', error);
     }
@@ -202,12 +152,7 @@ const TrainingSessionsWidget: React.FC<Props> = ({
             machineSessionIds.map(
               async (msId): Promise<MachineSessionDoc | null> => {
                 try {
-                  const msRef = doc(firestore, 'machine_sessions', msId);
-                  const msSnap = await getDoc(msRef);
-                  if (!msSnap.exists()) return null;
-
-                  const data = msSnap.data() as Omit<MachineSessionDoc, 'id'>;
-                  return { id: msSnap.id, ...data };
+                  return await machineSessionRepository.get(msId);
                 } catch {
                   return null;
                 }

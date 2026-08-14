@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   IonContent,
   IonHeader,
@@ -8,6 +8,7 @@ import {
   IonCardContent,
   IonIcon,
   IonButton,
+  useIonViewWillEnter,
 } from '@ionic/react';
 import {
   barbellOutline,
@@ -21,6 +22,14 @@ import TrainingSessionsWidget from '../../trainings/training_sessions/TrainingSe
 import './Statistics.css';
 
 const Statistics: React.FC = () => {
+  const [refreshVersion, setRefreshVersion] = useState(0);
+
+  // Ionic caches tab pages instead of remounting them. Recreate the statistics
+  // content whenever this view becomes active so it reads the latest local DB data.
+  useIonViewWillEnter(() => {
+    setRefreshVersion(version => version + 1);
+  });
+
   return (
     <IonPage>
       <IonHeader>
@@ -57,6 +66,7 @@ const Statistics: React.FC = () => {
 
       <IonContent fullscreen className="statistics-content">
         <HighscoreContent
+          key={`statistics-${refreshVersion}`}
           middleContent={
             <>
               <IonCard

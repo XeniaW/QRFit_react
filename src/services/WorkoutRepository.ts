@@ -1,5 +1,5 @@
 import { Machines, MachineSession } from '../datamodels';
-import { collection, doc, Timestamp } from 'firebase/firestore';
+import { doc, Timestamp } from 'firebase/firestore';
 import { firestore } from '../firebase';
 import {
   startSession,
@@ -9,16 +9,18 @@ import {
   cancelSession,
 } from './TrainingSessionService';
 import { addSet, removeSet } from '../utils/TrainingSessionUtils';
+import { createLocalId } from '../repositories/LocalRepositories';
 
 type MachineSessionSetter = React.Dispatch<React.SetStateAction<MachineSession[]>>;
 
-export function startWorkout(userId: string): { sessionId: string; startedAt: number } | null {
+export async function startWorkout(userId: string): Promise<{ sessionId: string; startedAt: number } | null> {
   if (!userId) return null;
 
   const startedAt = Date.now();
-  const sessionId = doc(collection(firestore, 'training_sessions')).id;
+  const sessionId = createLocalId();
 
-  void startSession(userId, () => {}, () => {}, () => {}, sessionId);
+  const persistedId = await startSession(userId, () => {}, () => {}, () => {}, sessionId);
+  if (!persistedId) return null;
   return { sessionId, startedAt };
 }
 
@@ -72,7 +74,7 @@ export async function addMachineToWorkout(
     };
     setMachineSessions(optimisticSessions);
   } else {
-    optimisticMachineSessionId = doc(collection(firestore, 'machine_sessions')).id;
+    optimisticMachineSessionId = createLocalId();
     const optimisticSession: MachineSession = {
       id: optimisticMachineSessionId,
       training_session_id: sessionId,

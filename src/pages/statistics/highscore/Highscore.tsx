@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  IonSpinner,
   IonText,
   IonCard,
   IonCardHeader,
@@ -12,8 +11,6 @@ import {
 } from '@ionic/react';
 import {
   collection,
-  query,
-  where,
   getDocs,
   doc,
   getDoc,
@@ -28,6 +25,8 @@ import StatsOverview, { StatItem } from './StatsOverview';
 import MostTrainedMusclesChart, {
   MuscleData,
 } from '../machine_exercise_chart/MostTrainedMusclesChart';
+import { machineSessionRepository, statisticsRepository, workoutRepository } from '../../../repositories/LocalRepositories';
+import './Highscore.css';
 
 interface Stats {
   workoutsCompleted: number;
@@ -166,12 +165,12 @@ export const HighscoreContent: React.FC<HighscoreContentProps> = ({
         setAllMuscles(Array.from(muscleSet).sort((a, b) => a.localeCompare(b)));
 
         // 2) fetch training_sessions
-        const tsSnap = await getDocs(
-          query(
-            collection(firestore, 'training_sessions'),
-            where('user_id', '==', userId)
-          )
-        );
+        const localWorkouts = await workoutRepository.list(userId);
+        const tsSnap = {
+          size: localWorkouts.length,
+          docs: localWorkouts.map(value => ({ id: value.id, data: () => value })),
+          forEach: (callback: (doc: any) => void) => localWorkouts.forEach(value => callback({ id: value.id, data: () => value })),
+        };
 
         let totalDuration = 0;
         let longestDuration = 0;
@@ -214,12 +213,8 @@ export const HighscoreContent: React.FC<HighscoreContentProps> = ({
           (Object.keys(weeksMap).length || 1);
 
         // 4) fetch machine_sessions
-        const msSnap = await getDocs(
-          query(
-            collection(firestore, 'machine_sessions'),
-            where('user_id', '==', userId)
-          )
-        );
+        const localMachineSessions = await machineSessionRepository.list(userId);
+        const msSnap = { docs: localMachineSessions.map(value => ({ id: value.id, data: () => value })) };
 
         const usageCount: Record<string, number> = {};
         let highestWeight = 0;
@@ -287,7 +282,7 @@ export const HighscoreContent: React.FC<HighscoreContentProps> = ({
             : '';
         }
 
-        setStats({
+        const nextStats = {
           workoutsCompleted: tsSnap.size,
           totalTrainingTime: totalDuration,
           averageWorkout: tsSnap.size
@@ -303,7 +298,9 @@ export const HighscoreContent: React.FC<HighscoreContentProps> = ({
             tsSnap.size ? totalExercises / tsSnap.size : 0
           ),
           firstTrainingDate: firstTrainingTs ? formatDate(firstTrainingTs) : '',
-        });
+        };
+        setStats(nextStats);
+        await statisticsRepository.save(userId, nextStats);
       } catch (err) {
         console.error(err);
       } finally {
@@ -361,8 +358,25 @@ export const HighscoreContent: React.FC<HighscoreContentProps> = ({
 
   if (loading) {
     return (
-      <div style={{ padding: 16 }}>
-        <IonSpinner />
+      <div className="ploppy-loader" role="status" aria-live="polite">
+        <div className="ploppy-loader__scene" aria-hidden="true">
+          <span className="ploppy-loader__glow" />
+          <img
+            src="/assets/ploppy/ploppy-running.png"
+            alt=""
+            className="ploppy-loader__mascot"
+          />
+          <span className="ploppy-loader__shadow" />
+        </div>
+        <div className="ploppy-loader__copy">
+          <strong>Ploppy is crunching your numbers</strong>
+          <span>Getting your latest gains ready</span>
+        </div>
+        <div className="ploppy-loader__dots" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </div>
       </div>
     );
   }

@@ -140,7 +140,7 @@ const StartTrainingSession: React.FC = () => {
   const handleStartTraining = async () => {
     if (!userId) return;
 
-    const workout = startWorkout(userId);
+    const workout = await startWorkout(userId);
     if (!workout) return;
 
     startLocalSession(workout.sessionId, workout.startedAt);

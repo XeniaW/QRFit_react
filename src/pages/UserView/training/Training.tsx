@@ -24,16 +24,7 @@ import {
 import { useAuth } from '../../../auth';
 import { useHistory } from 'react-router-dom';
 import { useTrainingStore } from '../../../stores/useTrainingStore';
-import {
-  collection,
-  getDocs,
-  limit,
-  orderBy,
-  query,
-  Timestamp,
-  where,
-} from 'firebase/firestore';
-import { firestore } from '../../../firebase';
+import { workoutRepository } from '../../../repositories/LocalRepositories';
 
 import './Training.css';
 
@@ -59,18 +50,11 @@ const Training: React.FC = () => {
     startOfTomorrow.setDate(startOfTomorrow.getDate() + 1);
 
     try {
-      const sessionsQuery = query(
-        collection(firestore, 'training_sessions'),
-        where('user_id', '==', userId),
-        where('start_date', '>=', Timestamp.fromDate(startOfToday)),
-        where('start_date', '<', Timestamp.fromDate(startOfTomorrow)),
-        orderBy('start_date', 'desc'),
-        limit(20)
-      );
-      const snapshot = await getDocs(sessionsQuery);
-      const hasCompletedWorkout = snapshot.docs.some(
-        session => session.data().end_date != null
-      );
+      const sessions = await workoutRepository.list(userId);
+      const hasCompletedWorkout = sessions.some(session => {
+        const started = session.start_date.toMillis();
+        return started >= startOfToday.getTime() && started < startOfTomorrow.getTime() && session.end_date != null;
+      });
 
       setShowCompletedState(hasCompletedWorkout);
 

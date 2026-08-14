@@ -25,14 +25,11 @@ import { useEffect, useState } from 'react';
 import {
   doc,
   getDoc,
-  collection,
-  getDocs,
-  query,
-  where,
 } from 'firebase/firestore';
 import { useRouteMatch } from 'react-router';
 import { Exercise, Machines } from '../../../datamodels';
 import MachineExerciseChart from '../../statistics/machine_exercise_chart/MachineExerciseChart';
+import { machineSessionRepository } from '../../../repositories/LocalRepositories';
 
 interface RouteParams {
   id: string;
@@ -58,15 +55,9 @@ const MachineItem: React.FC = () => {
   const fetchChartData = async (exerciseName: string, index: number) => {
     const userId = auth.currentUser?.uid;
     if (!userId || !machine) return;
-    const snapshot = await getDocs(
-      query(
-        collection(firestore, 'machine_sessions'),
-        where('user_id', '==', userId)
-      )
-    );
+    const sessions = await machineSessionRepository.list(userId);
     const setsByDate: any[] = [];
-    snapshot.docs.forEach(sessionDoc => {
-      const data = sessionDoc.data();
+    sessions.forEach(data => {
       if (
         data.machine_ref.id === machine.id &&
         data.exercise_name === exerciseName

@@ -27,6 +27,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { firestore } from '../../../firebase';
 import { doc, getDoc, DocumentReference } from 'firebase/firestore';
+import { machineSessionRepository, workoutRepository } from '../../../repositories/LocalRepositories';
 import {
   convertFirestoreTimestampToDate,
   calculateDuration,
@@ -79,19 +80,13 @@ const TrainingSessionDetails: React.FC = () => {
         return;
       }
 
-      const sessionRef = doc(firestore, 'training_sessions', id);
-      const sessionDoc = await getDoc(sessionRef);
-
-      if (!sessionDoc.exists()) return;
-      const sessionData = sessionDoc.data() as TrainingSessions;
+      const sessionData = await workoutRepository.get(id);
+      if (!sessionData || sessionData.user_id !== userId) return;
       setTrainingSession(sessionData);
 
       const promises = sessionData.machine_sessions.map(async msId => {
-        const msRef = doc(firestore, 'machine_sessions', msId);
-        const msDoc = await getDoc(msRef);
-        if (!msDoc.exists()) return null;
-
-        const msData = msDoc.data() as MachineSession;
+        const msData = await machineSessionRepository.get(msId);
+        if (!msData) return null;
         const machineRef = msData.machine_ref as DocumentReference;
 
         const machineDoc = await getDoc(machineRef);
