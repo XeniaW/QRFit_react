@@ -265,28 +265,33 @@ const Settings: React.FC = () => {
                   <div className="advisor-card__title">Local data backup</div>
                   <div className="advisor-card__desc">Export or restore workouts, routines, calendar logs and statistics as JSON.</div>
                 </div>
-                <div className="backup-card__actions">
-                  <IonButton
-                    expand="block"
-                    color="light"
-                    fill="solid"
-                    disabled={isExporting}
-                    onClick={() => setShowExportAlert(true)}
-                  >
-                    <IonIcon icon={downloadOutline} slot="start" />
-                    {isExporting ? 'Exporting…' : 'Export'}
-                  </IonButton>
-                  <IonButton
-                    expand="block"
-                    color="light"
-                    fill="outline"
-                    onClick={() => importInput.current?.click()}
-                  >
-                    <IonIcon icon={cloudUploadOutline} slot="start" />
-                    Import
-                  </IonButton>
-                  <input ref={importInput} type="file" accept="application/json,.json" hidden onChange={handleImport} />
-                </div>
+                <IonRow className="support-buttons">
+                  <IonCol size="6">
+                    <IonButton
+                      expand="block"
+                      color="secondary"
+                      className="support-btn"
+                      disabled={isExporting}
+                      onClick={() => setShowExportAlert(true)}
+                    >
+                      <IonIcon icon={downloadOutline} slot="start" />
+                      {isExporting ? 'Exporting…' : 'Export'}
+                    </IonButton>
+                  </IonCol>
+
+                  <IonCol size="6">
+                    <IonButton
+                      expand="block"
+                      color="secondary"
+                      className="support-btn"
+                      onClick={() => importInput.current?.click()}
+                    >
+                      <IonIcon icon={cloudUploadOutline} slot="start" />
+                      Import
+                    </IonButton>
+                  </IonCol>
+                </IonRow>
+                <input ref={importInput} type="file" accept="application/json,.json" hidden onChange={handleImport} />
               </IonCardContent>
             </IonCard>
           </IonCol>
