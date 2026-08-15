@@ -208,30 +208,50 @@
   font-size: 0.82rem;
   text-align: center;
 }
-.exercise-video-modal {
-  --border-radius: 20px 20px 0 0;
+.exercise-video-panel {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(120, 120, 120, 0.16);
+  animation: exercise-video-reveal 220ms ease-out;
 }
-.exercise-video-content {
-  --padding-start: 18px;
-  --padding-end: 18px;
-  --padding-top: 22px;
+.exercise-video-panel__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.exercise-video-panel__heading span {
+  color: var(--ion-color-primary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.exercise-video-panel__heading h4 {
+  margin: 4px 0 0;
+  color: var(--ion-text-color);
+  font-size: 1rem;
+}
+.exercise-video-panel__heading ion-button {
+  margin: 0 -8px 0 0;
+  --color: var(--ion-color-medium-shade);
 }
 .exercise-video-consent {
   display: flex;
   flex-direction: column;
   align-items: center;
-  max-width: 440px;
-  margin: 0 auto;
-  padding: 26px 18px;
+  margin: 12px auto 0;
+  padding: 22px 12px 8px;
   text-align: center;
 }
 .exercise-video-consent > ion-icon {
   color: var(--ion-color-primary);
   font-size: 3rem;
 }
-.exercise-video-consent h2 {
+.exercise-video-consent h4 {
   margin: 14px 0 8px;
-  font-size: 1.3rem;
+  color: var(--ion-text-color);
+  font-size: 1.08rem;
 }
 .exercise-video-consent p {
   margin: 0 0 22px;
@@ -246,15 +266,25 @@
 .exercise-video-frame {
   display: grid;
   place-items: center;
-  min-height: calc(100vh - 80px);
+  margin-top: 14px;
 }
 .exercise-video-frame iframe {
-  width: min(100%, 430px);
-  height: min(75vh, 760px);
-  min-height: 420px;
+  width: min(100%, 380px);
+  aspect-ratio: 9 / 16;
+  max-height: 68vh;
   border: 0;
   border-radius: 18px;
   background: #000;
+}
+@keyframes exercise-video-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 @media (max-width: 370px) {
   .machine-exercise-card__actions {

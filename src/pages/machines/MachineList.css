@@ -65,6 +65,15 @@
   --box-shadow: none;
   --background: rgba(255, 255, 255, 0.7);
 }
+.machine-filter-label {
+  margin: 10px 2px 6px;
+  color: var(--ion-color-medium-shade);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.machine-category-filters,
 .machine-muscle-filters {
   display: flex;
   gap: 7px;
@@ -72,15 +81,18 @@
   padding: 0 1px 8px;
   scrollbar-width: none;
 }
+.machine-category-filters::-webkit-scrollbar,
 .machine-muscle-filters::-webkit-scrollbar {
   display: none;
 }
+.machine-category-filters ion-chip,
 .machine-muscle-filters ion-chip {
   flex: 0 0 auto;
   margin: 0;
   font-size: 0.76rem;
   background: rgba(255, 255, 255, 0.65);
 }
+.machine-category-filters ion-chip.is-selected,
 .machine-muscle-filters ion-chip.is-selected {
   color: var(--ion-color-primary-contrast);
   background: var(--ion-color-primary);

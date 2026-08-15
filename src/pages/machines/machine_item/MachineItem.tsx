@@ -7,7 +7,6 @@ import {
   IonContent,
   IonHeader,
   IonIcon,
-  IonModal,
   IonPage,
   IonText,
   IonTitle,
@@ -16,7 +15,6 @@ import {
 import {
   barChartOutline,
   closeOutline,
-  openOutline,
   playCircleOutline,
 } from 'ionicons/icons';
 import './MachineItem.css';
@@ -82,9 +80,6 @@ const MachineItem: React.FC = () => {
   const imageUrl = Array.isArray(imageValue)
     ? imageValue[0]?.downloadURL
     : imageValue?.downloadURL;
-  const videoId = videoExercise?.video?.videoId;
-  const sourceUrl = videoExercise?.video?.sourceUrl;
-
   return (
     <IonPage>
       <IonHeader>
@@ -126,6 +121,8 @@ const MachineItem: React.FC = () => {
             const hasVideo = Boolean(
               exercise.video?.videoId || exercise.video?.sourceUrl
             );
+            const isVideoOpen = videoExercise === exercise;
+            const videoId = exercise.video?.videoId;
             return (
               <IonCard
                 className="machine-exercise-card"
@@ -148,12 +145,16 @@ const MachineItem: React.FC = () => {
                       fill={hasVideo ? 'solid' : 'outline'}
                       disabled={!hasVideo}
                       onClick={() => {
-                        setVideoExercise(exercise);
+                        setVideoExercise(isVideoOpen ? null : exercise);
                         setAllowYouTube(false);
                       }}
                     >
                       <IonIcon icon={playCircleOutline} slot="start" />
-                      {hasVideo ? 'Watch execution' : 'Video coming soon'}
+                      {isVideoOpen
+                        ? 'Close video'
+                        : hasVideo
+                        ? 'Watch execution'
+                        : 'Video coming soon'}
                     </IonButton>
                     <IonButton
                       fill="outline"
@@ -163,6 +164,66 @@ const MachineItem: React.FC = () => {
                       {showChart[index] ? 'Hide progress' : 'View progress'}
                     </IonButton>
                   </div>
+
+                  {isVideoOpen && (
+                    <div className="exercise-video-panel">
+                      <div className="exercise-video-panel__heading">
+                        <div>
+                          <span>Technique guide</span>
+                          <h4>{exercise.name}</h4>
+                        </div>
+                        <IonButton
+                          fill="clear"
+                          onClick={() => {
+                            setVideoExercise(null);
+                            setAllowYouTube(false);
+                          }}
+                          aria-label="Close video"
+                        >
+                          <IonIcon icon={closeOutline} slot="icon-only" />
+                        </IonButton>
+                      </div>
+
+                      {!allowYouTube ? (
+                        <div className="exercise-video-consent">
+                          <IonIcon icon={playCircleOutline} />
+                          <h4>Ready to watch?</h4>
+                          <p>
+                            The video loads only when you choose to play it.
+                            YouTube may then share data with Google.
+                          </p>
+                          {videoId ? (
+                            <IonButton
+                              expand="block"
+                              onClick={() => setAllowYouTube(true)}
+                            >
+                              Play here
+                            </IonButton>
+                          ) : (
+                            <IonButton
+                              expand="block"
+                              href={exercise.video?.sourceUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              Open video
+                            </IonButton>
+                          )}
+                        </div>
+                      ) : videoId ? (
+                        <div className="exercise-video-frame">
+                          <iframe
+                            src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(
+                              videoId
+                            )}?playsinline=1&rel=0`}
+                            title={`${exercise.name} execution video`}
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowFullScreen
+                          />
+                        </div>
+                      ) : null}
+                    </div>
+                  )}
 
                   {showChart[index] && (
                     <div className="machine-exercise-card__chart">
@@ -194,69 +255,6 @@ const MachineItem: React.FC = () => {
             );
           })}
         </div>
-
-        <IonModal
-          isOpen={Boolean(videoExercise)}
-          onDidDismiss={() => {
-            setVideoExercise(null);
-            setAllowYouTube(false);
-          }}
-          className="exercise-video-modal"
-        >
-          <IonHeader>
-            <IonToolbar>
-              <IonTitle>{videoExercise?.name}</IonTitle>
-              <IonButtons slot="end">
-                <IonButton
-                  onClick={() => setVideoExercise(null)}
-                  aria-label="Close video"
-                >
-                  <IonIcon icon={closeOutline} slot="icon-only" />
-                </IonButton>
-              </IonButtons>
-            </IonToolbar>
-          </IonHeader>
-          <IonContent className="exercise-video-content">
-            {!allowYouTube ? (
-              <div className="exercise-video-consent">
-                <IonIcon icon={playCircleOutline} />
-                <h2>Watch the correct execution</h2>
-                <p>
-                  This video is provided by YouTube. Loading it may share data
-                  with Google.
-                </p>
-                {videoId && (
-                  <IonButton
-                    expand="block"
-                    onClick={() => setAllowYouTube(true)}
-                  >
-                    Load YouTube video
-                  </IonButton>
-                )}
-                {sourceUrl && (
-                  <IonButton
-                    expand="block"
-                    fill="outline"
-                    href={sourceUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    <IonIcon icon={openOutline} slot="start" /> Open in YouTube
-                  </IonButton>
-                )}
-              </div>
-            ) : videoId ? (
-              <div className="exercise-video-frame">
-                <iframe
-                  src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?playsinline=1&rel=0`}
-                  title={`${videoExercise?.name} execution video`}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                />
-              </div>
-            ) : null}
-          </IonContent>
-        </IonModal>
       </IonContent>
     </IonPage>
   );

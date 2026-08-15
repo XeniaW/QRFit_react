@@ -3,6 +3,7 @@ import { DocumentReference, Timestamp } from 'firebase/firestore';
 export interface Machines {
   id: string;
   title: string;
+  category?: string;
   qrcode: string;
   image: {
     downloadURL: string;

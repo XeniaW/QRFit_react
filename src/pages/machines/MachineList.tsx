@@ -28,8 +28,44 @@ import { Machines } from '../../datamodels';
 
 const FALLBACK_IMG = '/assets/pl_icon/icon_f_matt.png';
 
+type MachineCategory = 'all' | 'cardio';
+
+const CARDIO_TERMS = [
+  'cardio',
+  'elliptical',
+  'cross trainer',
+  'crosstrainer',
+  'treadmill',
+  'running machine',
+  'exercise bike',
+  'stationary bike',
+  'indoor bike',
+  'cycle',
+  'cycling',
+  'rower',
+  'rowing',
+  'stairmaster',
+  'stair master',
+  'stair climber',
+  'stepmill',
+];
+
+const isCardioMachine = (machine: Machines) => {
+  if (machine.category?.trim().toLowerCase() === 'cardio') return true;
+
+  const searchableText = [
+    machine.title,
+    ...(machine.exercises || []).map(exercise => exercise.name),
+  ]
+    .join(' ')
+    .toLowerCase();
+
+  return CARDIO_TERMS.some(term => searchableText.includes(term));
+};
+
 const MachineList: React.FC = () => {
   const [machines, setMachines] = useState<Machines[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<MachineCategory>('all');
   const [selectedMuscle, setSelectedMuscle] = useState('');
   const [search, setSearch] = useState('');
   const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>({});
@@ -76,6 +112,9 @@ const MachineList: React.FC = () => {
     const term = search.trim().toLowerCase();
     return machines
       .filter(machine =>
+        selectedCategory === 'cardio' ? isCardioMachine(machine) : true
+      )
+      .filter(machine =>
         selectedMuscle
           ? machine.exercises?.some(exercise =>
               exercise.muscles?.includes(selectedMuscle)
@@ -95,7 +134,7 @@ const MachineList: React.FC = () => {
           : true
       )
       .sort((a, b) => a.title.localeCompare(b.title));
-  }, [machines, search, selectedMuscle]);
+  }, [machines, search, selectedCategory, selectedMuscle]);
 
   const imageUrlFor = (machine: Machines) => {
     const image = machine.image as any;
@@ -119,7 +158,7 @@ const MachineList: React.FC = () => {
           <div className="machine-list-intro__copy">
             <span>Exercise library</span>
             <h1>Find your machine</h1>
-            <p>Search by equipment or choose the muscle you want to train.</p>
+            <p>Search by equipment, category or the muscle you want to train.</p>
           </div>
           <img
             src="/assets/ploppy/ploppy-advisor-idea.png"
@@ -135,6 +174,24 @@ const MachineList: React.FC = () => {
           onIonInput={event => setSearch(event.detail.value || '')}
         />
 
+        <div className="machine-filter-label">Categories</div>
+        <div className="machine-category-filters" aria-label="Filter by machine category">
+          <IonChip
+            className={selectedCategory === 'all' ? 'is-selected' : ''}
+            onClick={() => setSelectedCategory('all')}
+          >
+            All
+          </IonChip>
+          <IonChip
+            className={selectedCategory === 'cardio' ? 'is-selected' : ''}
+            onClick={() => setSelectedCategory(current => current === 'cardio' ? 'all' : 'cardio')}
+          >
+            Cardio
+            {selectedCategory === 'cardio' && <IonIcon icon={closeOutline} />}
+          </IonChip>
+        </div>
+
+        <div className="machine-filter-label">Muscle groups</div>
         <div className="machine-muscle-filters" aria-label="Filter by muscle">
           <IonChip
             className={!selectedMuscle ? 'is-selected' : ''}
@@ -157,7 +214,13 @@ const MachineList: React.FC = () => {
         </div>
 
         <div className="machine-list-heading">
-          <h2>{selectedMuscle || 'All machines'}</h2>
+          <h2>
+            {selectedCategory === 'cardio'
+              ? selectedMuscle
+                ? `Cardio · ${selectedMuscle}`
+                : 'Cardio machines'
+              : selectedMuscle || 'All machines'}
+          </h2>
           <span>{filteredMachines.length} found</span>
         </div>
 
