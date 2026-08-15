@@ -25,8 +25,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { collection, getDocs } from 'firebase/firestore';
 import { useLocation } from 'react-router-dom';
 import { Machines } from '../../datamodels';
-
-const FALLBACK_IMG = '/assets/pl_icon/icon_f_matt.png';
+import {
+  getMachineImageUrl,
+  MACHINE_FALLBACK_IMAGE,
+} from '../../utils/MachineImageUtils';
 
 type MachineCategory = 'all' | 'cardio';
 
@@ -136,12 +138,6 @@ const MachineList: React.FC = () => {
       .sort((a, b) => a.title.localeCompare(b.title));
   }, [machines, search, selectedCategory, selectedMuscle]);
 
-  const imageUrlFor = (machine: Machines) => {
-    const image = machine.image as any;
-    if (Array.isArray(image)) return image[0]?.downloadURL || '';
-    return image?.downloadURL || '';
-  };
-
   return (
     <IonPage>
       <IonHeader>
@@ -226,7 +222,7 @@ const MachineList: React.FC = () => {
 
         <div className="machine-card-list">
           {filteredMachines.map(machine => {
-            const imageUrl = imageUrlFor(machine);
+            const imageUrl = getMachineImageUrl(machine);
             const muscles = Array.from(
               new Set(
                 (machine.exercises || []).flatMap(
@@ -255,7 +251,7 @@ const MachineList: React.FC = () => {
                         }
                       />
                     ) : (
-                      <img src={FALLBACK_IMG} alt="" className="is-fallback" />
+                      <img src={MACHINE_FALLBACK_IMAGE} alt="" className="is-fallback" />
                     )}
                   </div>
                   <div className="machine-list-card__copy">

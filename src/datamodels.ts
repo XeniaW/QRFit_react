@@ -5,7 +5,8 @@ export interface Machines {
   title: string;
   category?: string;
   qrcode: string;
-  image: {
+  imagePath?: string;
+  image?: {
     downloadURL: string;
     // maybe: ref, type, name, etc.
   }[];

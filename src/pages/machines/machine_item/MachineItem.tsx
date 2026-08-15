@@ -28,12 +28,14 @@ import { useRouteMatch } from 'react-router';
 import { Exercise, Machines } from '../../../datamodels';
 import MachineExerciseChart from '../../statistics/machine_exercise_chart/MachineExerciseChart';
 import { machineSessionRepository } from '../../../repositories/LocalRepositories';
+import {
+  getMachineImageUrl,
+  MACHINE_FALLBACK_IMAGE,
+} from '../../../utils/MachineImageUtils';
 
 interface RouteParams {
   id: string;
 }
-const FALLBACK_IMG = '/assets/pl_icon/icon_f_matt.png';
-
 const MachineItem: React.FC = () => {
   const { id } = useRouteMatch<RouteParams>().params;
   const [machine, setMachine] = useState<Machines | null>(null);
@@ -76,10 +78,7 @@ const MachineItem: React.FC = () => {
     setShowChart(current => ({ ...current, [index]: !current[index] }));
   };
 
-  const imageValue = machine?.image as any;
-  const imageUrl = Array.isArray(imageValue)
-    ? imageValue[0]?.downloadURL
-    : imageValue?.downloadURL;
+  const imageUrl = getMachineImageUrl(machine);
   return (
     <IonPage>
       <IonHeader>
@@ -101,7 +100,7 @@ const MachineItem: React.FC = () => {
                 onError={() => setBrokenImage(true)}
               />
             ) : (
-              <img src={FALLBACK_IMG} alt="" className="is-fallback" />
+              <img src={MACHINE_FALLBACK_IMAGE} alt="" className="is-fallback" />
             )}
           </div>
           <div>

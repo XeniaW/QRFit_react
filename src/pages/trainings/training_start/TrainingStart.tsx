@@ -16,6 +16,7 @@ import { useLocation, useHistory } from 'react-router-dom';
 
 import './TrainingStart.css';
 import { Machines } from '../../../datamodels';
+import { getMachineImageUrl } from '../../../utils/MachineImageUtils';
 import { useAuth } from '../../../auth';
 import { useTimer } from '../../../contexts/TimerContext';
 
@@ -119,7 +120,7 @@ const StartTrainingSession: React.FC = () => {
             const data: any = docSnap.data();
             if (!machineNames[id] && data?.title) newNames[id] = data.title;
 
-            const imageUrl = data?.image?.[0]?.downloadURL;
+            const imageUrl = getMachineImageUrl(data as Machines);
             if (!machineImages[id] && imageUrl) newImages[id] = imageUrl;
           }
         }

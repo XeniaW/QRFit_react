@@ -12,6 +12,7 @@ import { firestore } from '../../../../firebase';
 import { useEffect, useState } from 'react';
 import { collection, getDocs } from 'firebase/firestore';
 import './AddMachinesFromTheList.css';
+import { getMachineImageUrl } from '../../../../utils/MachineImageUtils';
 
 interface AddMachinesFromTheListProps {
   onSelectMachine: (machine: any) => void;
@@ -85,7 +86,7 @@ const AddMachinesFromTheList: React.FC<AddMachinesFromTheListProps> = ({
 
       <IonList>
         {filteredMachines.map(machine => {
-          const imageUrl = machine.image?.[0]?.downloadURL;
+          const imageUrl = getMachineImageUrl(machine);
           return (
             <IonItem
               button

@@ -42,8 +42,7 @@ import {
 } from '../../../datamodels';
 import { saveRoutine } from '../../../services/RoutineService';
 import './TrainingSessionDetails.css';
-
-const FALLBACK_IMG = '/assets/pl_icon/icon_f_matt.png';
+import { getMachineImageUrl } from '../../../utils/MachineImageUtils';
 
 interface MachineDetails {
   machine: Machines;
@@ -269,8 +268,7 @@ const TrainingSessionDetails: React.FC = () => {
                     ? exerciseName
                     : `${sets.length} ${sets.length === 1 ? 'set' : 'sets'}`;
 
-                const imageSrc =
-                  machine.image?.[0]?.downloadURL || FALLBACK_IMG;
+                const imageSrc = getMachineImageUrl(machine);
 
                 return (
                   <IonAccordion

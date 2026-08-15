@@ -32,6 +32,7 @@ import { useTrainingStore } from '../../../stores/useTrainingStore';
 import { createLocalId, routineRepository } from '../../../repositories/LocalRepositories';
 
 import './RoutineDetails.css';
+import { getMachineImageUrl } from '../../../utils/MachineImageUtils';
 
 const FALLBACK_IMG = '/assets/pl_icon/icon_f_matt.png';
 
@@ -85,7 +86,7 @@ const RoutineDetails: React.FC = () => {
           if (mSnap.exists()) {
             const machine = mSnap.data();
             newNames[mId] = machine.title;
-            const imageUrl = machine.image?.[0]?.downloadURL;
+            const imageUrl = getMachineImageUrl(machine);
             if (imageUrl) newImages[mId] = imageUrl;
           } else {
             newNames[mId] = '(Unknown Machine)';
