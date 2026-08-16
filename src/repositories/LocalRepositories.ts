@@ -48,7 +48,11 @@ export const workoutRepository = {
     for (const session of machineSessions) await machineSessionRepository.save(session);
     const entity = await localDatabase.get<StoredWorkout>('workouts', id);
     if (!entity) throw new Error(`Workout ${id} was not found locally`);
-    const updated = { ...entity.value, endMs: Date.now() };
+    const updated = {
+      ...entity.value,
+      endMs: Date.now(),
+      machine_sessions: machineSessions.map(session => session.id),
+    };
     await localDatabase.put('workouts', id, updated.user_id, updated, updated.startMs);
   },
   async setMachineSessionIds(id: string, ids: string[]) {
@@ -129,4 +133,3 @@ export const statisticsRepository = {
     return (await localDatabase.get<T>('statistics', userId))?.value || null;
   },
 };
-

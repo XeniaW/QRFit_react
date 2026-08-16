@@ -87,7 +87,7 @@ export async function addMachineToWorkout(
     setMachineSessions(prev => [...prev, optimisticSession]);
   }
 
-  void addMachineSession(
+  await addMachineSession(
     userId,
     sessionId,
     machine,

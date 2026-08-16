@@ -4,6 +4,9 @@
   --padding-top: 18px;
   --padding-bottom: 32px;
 }
+.machine-catalog--select {
+  padding: 14px 16px 30px;
+}
 .machine-list-intro {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(105px, 34%);
@@ -186,6 +189,14 @@
   --border-radius: 13px;
   --padding-start: 0;
   --padding-end: 0;
+}
+.machine-list-card__select {
+  justify-self: center;
+  padding: 10px;
+  border-radius: 13px;
+  color: var(--ion-color-primary-contrast);
+  font-size: 1.05rem;
+  background: var(--ion-color-primary);
 }
 .machine-list-card__arrow {
   justify-self: center;

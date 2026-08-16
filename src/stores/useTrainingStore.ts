@@ -1,5 +1,5 @@
 import create from 'zustand';
-import { doc } from 'firebase/firestore';
+import { doc, Timestamp } from 'firebase/firestore';
 import { MachineSession } from '../datamodels';
 import { firestore } from '../firebase';
 
@@ -28,7 +28,20 @@ const serializeMachineSessions = (sessions: MachineSession[]) =>
   sessions.map(session => ({
     ...session,
     machine_ref: { id: session.machine_ref.id },
+    dateUsedMs: session.date_used.toMillis(),
+    date_used: undefined,
   }));
+
+const storedDateToMillis = (session: any): number => {
+  if (typeof session.dateUsedMs === 'number') return session.dateUsedMs;
+  if (typeof session.date_used?.seconds === 'number') {
+    return session.date_used.seconds * 1000;
+  }
+  if (typeof session.date_used?._seconds === 'number') {
+    return session.date_used._seconds * 1000;
+  }
+  return Date.now();
+};
 
 const deserializeMachineSessions = (raw: string | null): MachineSession[] => {
   if (!raw) return [];
@@ -38,6 +51,7 @@ const deserializeMachineSessions = (raw: string | null): MachineSession[] => {
     return parsed.map(session => ({
       ...session,
       machine_ref: doc(firestore, 'machines', session.machine_ref.id),
+      date_used: Timestamp.fromMillis(storedDateToMillis(session)),
     }));
   } catch (error) {
     console.error('Failed to parse stored machineSessions:', error);
