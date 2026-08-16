@@ -98,7 +98,10 @@ const ClickDetector: React.FC<ClickDetectorProps> = ({
   useEffect(() => {
     const canvas = gl.domElement;
     canvas.addEventListener('click', handleClick);
-    return () => canvas.removeEventListener('click', handleClick);
+    return () => {
+      canvas.removeEventListener('click', handleClick);
+      clearHighlight();
+    };
   }, [model, camera]);
 
   return null;

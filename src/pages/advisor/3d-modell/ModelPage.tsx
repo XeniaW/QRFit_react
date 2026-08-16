@@ -24,7 +24,8 @@ import {
   useIonViewDidEnter,
   useIonViewWillLeave,
 } from '@ionic/react';
-import { informationCircle } from 'ionicons/icons';
+import { informationCircle, moveOutline, refreshOutline } from 'ionicons/icons';
+import './ModelPage.css';
 
 import { firestore } from '../../../firebase';
 import { collection, getDocs } from 'firebase/firestore';
@@ -41,7 +42,6 @@ const ModelPage: React.FC = () => {
   const [infoModalOpen, setInfoModalOpen] = useState(false);
   const [canvasKey, setCanvasKey] = useState(0);
   const [renderCanvas, setRenderCanvas] = useState(true);
-  const canvasWrapperRef = useRef<HTMLDivElement>(null);
   const orbitRef = useRef<any>(null);
 
   const resetCamera = () => {
@@ -51,18 +51,11 @@ const ModelPage: React.FC = () => {
   };
 
   const forceRecreateCanvas = () => {
-    setRenderCanvas(false); // Unmount Canvas
+    setRenderCanvas(false);
     setTimeout(() => {
-      const wrapper = canvasWrapperRef.current;
-      if (wrapper) {
-        const existing = wrapper.querySelector('canvas');
-        if (existing) {
-          wrapper.removeChild(existing); // Physically remove <canvas> from DOM
-        }
-      }
-      setCanvasKey(prev => prev + 1); // Force a new <Canvas />
+      setCanvasKey(prev => prev + 1);
       setRenderCanvas(true);
-    }, 100); // Enough time to allow real unmount + DOM GC
+    }, 50);
   };
 
   useIonViewDidEnter(() => {
@@ -126,21 +119,22 @@ const ModelPage: React.FC = () => {
         </IonToolbar>
       </IonHeader>
 
-      <IonContent fullscreen>
+      <IonContent fullscreen className="model-page-content" scrollY={false}>
         <div
-          ref={canvasWrapperRef}
-          style={{ position: 'relative', width: '100%', height: '100%' }}
+          className="model-stage"
         >
+          <div className="model-guide">
+            <span>Interactive muscle map</span>
+            <strong>Tap a muscle to explore</strong>
+            <small><IonIcon icon={moveOutline} /> Drag to rotate · pinch to zoom</small>
+          </div>
           {renderCanvas && (
             <Canvas
               key={canvasKey}
-              style={{ width: '100%', height: '100%' }}
-              camera={{ position: [0, 1, 5], fov: 50, near: 0.1, far: 1000 }}
-              onCreated={({ gl }) => {
-                // Optional: Monitor if needed
-              }}
+              className="model-canvas"
+              camera={{ position: [0, 0.6, 5.4], fov: 46, near: 0.1, far: 1000 }}
             >
-              <color attach="background" args={['#888888']} />
+              <color attach="background" args={['#e9e2ee']} />
               <Suspense
                 fallback={
                   <mesh>
@@ -155,7 +149,7 @@ const ModelPage: React.FC = () => {
                 <OrbitControls
                   ref={orbitRef}
                   makeDefault
-                  enablePan
+                  enablePan={false}
                   enableZoom
                   minDistance={2}
                   maxDistance={10}
@@ -164,15 +158,20 @@ const ModelPage: React.FC = () => {
               </Suspense>
             </Canvas>
           )}
+          <div className="model-stage-actions">
+            <IonButton shape="round" fill="solid" onClick={resetCamera}><IonIcon icon={refreshOutline} slot="start" />Reset view</IonButton>
+            <IonButton shape="round" fill="solid" onClick={() => setInfoModalOpen(true)} aria-label="How to use the 3D model"><IonIcon icon={informationCircle} slot="icon-only" /></IonButton>
+          </div>
         </div>
 
         {/* Muscle modal */}
         <IonModal
           isOpen={modalData.isOpen}
           onDidDismiss={() => setModalData({ muscle: '', isOpen: false })}
-          initialBreakpoint={0.35}
-          breakpoints={[0, 0.35, 0.5, 0.8]}
+          initialBreakpoint={0.42}
+          breakpoints={[0, 0.42, 0.68]}
           handleBehavior="cycle"
+          className="muscle-result-sheet"
         >
           <IonHeader>
             <IonToolbar>
@@ -180,13 +179,13 @@ const ModelPage: React.FC = () => {
             </IonToolbar>
           </IonHeader>
 
-          <IonContent className="ion-padding">
+          <IonContent className="ion-padding muscle-result-content">
             <IonText>
               <p>
-                This muscle is usually trained with the{' '}
-                <strong>{suggestedMachine ?? 'Machine'}</strong>.
+                A matching option from your catalogue is{' '}
+                <strong>{suggestedMachine ?? 'still being selected'}</strong>.
               </p>
-              <p>Would you like to see available machines?</p>
+              <p>Open the catalogue to compare every machine that targets {modalData.muscle}.</p>
             </IonText>
 
             <IonButton
@@ -195,7 +194,7 @@ const ModelPage: React.FC = () => {
               routerLink={`/my/machines?muscle=${encodeURIComponent(modalData.muscle)}`}
               routerDirection="forward"
             >
-              View Machines
+              Show matching machines
             </IonButton>
           </IonContent>
         </IonModal>

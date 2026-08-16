@@ -16,6 +16,8 @@ import {
   cubeOutline,
   calendarOutline,
   chevronForwardOutline,
+  heartOutline,
+  sparklesOutline,
 } from 'ionicons/icons';
 
 import './Advisor.css';
@@ -56,6 +58,11 @@ const Advisor: React.FC = () => {
       </IonHeader>
 
       <IonContent fullscreen className="advisor-content">
+        <section className="advisor-beta" aria-label="Premium beta information">
+          <div className="advisor-beta__icon"><IonIcon icon={sparklesOutline} /></div>
+          <div className="advisor-beta__copy"><span>Premium beta</span><h2>Unlocked for beta testers</h2><p>You have early access while we shape this feature together.</p></div>
+          <div className="advisor-beta__impact"><IonIcon icon={heartOutline} /><span><strong>15% for animals</strong>When subscriptions launch, 15% of the price will support an animal shelter in Germany.</span></div>
+        </section>
         <section
           className="advisor-intro"
           aria-labelledby="advisor-intro-title"

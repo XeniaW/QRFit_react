@@ -5,6 +5,17 @@
   --padding-bottom: 32px;
 }
 
+.advisor-beta { position: relative; display: grid; grid-template-columns: 54px 1fr; gap: 13px; align-items: center; margin-bottom: 18px; padding: 18px; overflow: hidden; border: 2px solid rgba(128,100,157,.26); border-radius: 22px; background: linear-gradient(125deg, #e8d8f8, #faf6ff 56%, #e2f4ed); box-shadow: 0 14px 34px rgba(75,55,91,.13); }
+.advisor-beta::after { content: ''; position: absolute; width: 110px; height: 110px; right: -40px; top: -55px; border-radius: 50%; background: rgba(255,255,255,.45); }
+.advisor-beta__icon { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 17px; background: linear-gradient(145deg, #9c7abb, #684b83); color: #fff; font-size: 1.45rem; box-shadow: 0 8px 18px rgba(93,65,117,.22); }
+.advisor-beta__copy > span { display: inline-block; padding: 4px 8px; border-radius: 999px; background: #6d4d88; color: #fff; font-size: .62rem; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
+.advisor-beta h2 { margin: 7px 0 3px; color: #3d3047; font-size: 1.08rem; }
+.advisor-beta p { margin: 0; color: #6f6377; font-size: .74rem; line-height: 1.4; }
+.advisor-beta__impact { grid-column: 1 / -1; display: grid; grid-template-columns: 28px 1fr; align-items: center; gap: 9px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,.68); color: #67586d; }
+.advisor-beta__impact ion-icon { color: #a66584; font-size: 1.15rem; }
+.advisor-beta__impact span { display: grid; gap: 2px; font-size: .68rem; line-height: 1.35; }
+.advisor-beta__impact strong { color: #6e4c7e; font-size: .74rem; }
+
 .advisor-intro {
   display: grid;
   grid-template-columns: minmax(110px, 38%) 1fr;
