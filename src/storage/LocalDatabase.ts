@@ -6,7 +6,8 @@ export type LocalEntityType =
   | 'machine_sessions'
   | 'routines'
   | 'calendar_logs'
-  | 'statistics';
+  | 'statistics'
+  | 'fitness_profiles';
 
 export interface LocalEntity<T = any> {
   key: string;
@@ -192,4 +193,3 @@ export const localDatabase = {
     return (await getDriver()).all(userId);
   },
 };
-

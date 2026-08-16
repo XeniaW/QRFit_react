@@ -1,0 +1,6 @@
+.legal-content { --background: #f7f5fb; }
+.legal-document { max-width: 760px; margin: 0 auto; padding: 28px 22px 56px; color: #272330; line-height: 1.65; }
+.legal-document h2 { margin: 4px 0 6px; font-size: 1.65rem; }
+.legal-document h3 { margin: 28px 0 6px; font-size: 1.02rem; }
+.legal-document p { margin: 8px 0; }
+.legal-status { display: inline-block; padding: 7px 11px; border-radius: 999px; background: #eee7fa; color: #65537d; font-size: .78rem; font-weight: 700; }

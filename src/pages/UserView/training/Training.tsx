@@ -24,7 +24,7 @@ import {
 import { useAuth } from '../../../auth';
 import { useHistory } from 'react-router-dom';
 import { useTrainingStore } from '../../../stores/useTrainingStore';
-import { workoutRepository } from '../../../repositories/LocalRepositories';
+import { fitnessProfileRepository, workoutRepository } from '../../../repositories/LocalRepositories';
 
 import './Training.css';
 
@@ -36,6 +36,7 @@ const Training: React.FC = () => {
 
   const [showStartPrompt, setShowStartPrompt] = useState(false);
   const [showCompletedState, setShowCompletedState] = useState(false);
+  const [nickname, setNickname] = useState('');
 
   const refreshCompletedState = async () => {
     if (!userId) {
@@ -73,6 +74,7 @@ const Training: React.FC = () => {
 
   useIonViewWillEnter(() => {
     void refreshCompletedState();
+    if (userId) fitnessProfileRepository.get(userId).then(profile => setNickname(profile?.displayName?.trim() || ''));
   });
 
   useEffect(() => {
@@ -92,8 +94,7 @@ const Training: React.FC = () => {
     };
   }, []);
 
-  const name =
-    (email && email.includes('@') ? email.split('@')[0] : '') || 'Guest';
+  const name = nickname || (email && email.includes('@') ? email.split('@')[0] : '') || 'Guest';
 
   const handleNewWorkoutClick = () => {
     const activeSessionId = sessionId || localStorage.getItem('sessionId');

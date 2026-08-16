@@ -133,3 +133,19 @@ export const statisticsRepository = {
     return (await localDatabase.get<T>('statistics', userId))?.value || null;
   },
 };
+
+export interface FitnessProfile {
+  displayName: string;
+  height: number | null;
+  weightHistory: Array<{ id: string; date: string; weight: number }>;
+  updatedAt: number;
+}
+
+export const fitnessProfileRepository = {
+  async get(userId: string): Promise<FitnessProfile | null> {
+    return (await localDatabase.get<FitnessProfile>('fitness_profiles', userId))?.value || null;
+  },
+  async save(userId: string, profile: FitnessProfile) {
+    await localDatabase.put('fitness_profiles', userId, userId, profile, profile.updatedAt);
+  },
+};

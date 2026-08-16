@@ -29,6 +29,7 @@ import { TimerProvider } from './contexts/TimerContext'; // Import Timer Provide
 import PrivateRoute from './PrivateRoute'; // Import PrivateRoute
 import GuestRoute from './GuestRoute';
 import WorkoutSyncMonitor from './services/WorkoutSyncMonitor';
+import LegalPage from './pages/legal/LegalPage';
 
 setupIonicReact();
 
@@ -92,6 +93,9 @@ const App: React.FC = () => {
                   <Home />
                 </GuestRoute>
               </Route>
+
+              <Route exact path="/privacy"><LegalPage kind="privacy" /></Route>
+              <Route exact path="/imprint"><LegalPage kind="imprint" /></Route>
 
               <Route path="/my">
                 <PrivateRoute>
