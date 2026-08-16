@@ -40,6 +40,14 @@
   width: 100%;
 }
 
+.settings-update-message {
+  max-width: 230px;
+  margin-top: 5px;
+  color: var(--ion-color-medium-shade);
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
 .backup-card__content {
   display: block !important;
 }

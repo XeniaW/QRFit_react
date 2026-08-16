@@ -61,7 +61,9 @@
     "zustand": "^4.0.0"
   },
   "scripts": {
+    "prestart": "node scripts/generate-build-info.js",
     "start": "react-scripts start",
+    "prebuild": "node scripts/generate-build-info.js",
     "build": "react-scripts build",
     "test": "react-scripts test --transformIgnorePatterns 'node_modules/(?!(@ionic/react|@ionic/react-router|@ionic/core|@stencil/core|ionicons)/)'",
     "eject": "react-scripts eject"

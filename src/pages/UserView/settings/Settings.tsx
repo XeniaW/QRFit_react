@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   IonRow,
   IonCol,
@@ -33,6 +33,7 @@ import {
 } from 'ionicons/icons';
 import { exportLocalData, importLocalData } from '../../../services/LocalDataTransferService';
 import { localDatabase } from '../../../storage/LocalDatabase';
+import { updatePwa } from '../../../services/PwaUpdateService';
 
 const LANG_KEY = 'pl_lang';
 
@@ -42,31 +43,44 @@ const Settings: React.FC = () => {
   const [showExportAlert, setShowExportAlert] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [updateMessage, setUpdateMessage] = useState('');
+  const [appVersion, setAppVersion] = useState('Loading…');
   const importInput = useRef<HTMLInputElement>(null);
 
   // TODO: replace with your real links
   const TELEGRAM_URL = 'https://t.me/your_channel_or_bot';
   const INSTAGRAM_URL = 'https://instagram.com/your_handle';
 
-  const appVersion = useMemo(() => {
-    const v = (import.meta as any)?.env?.VITE_APP_VERSION;
-    return v ? String(v) : 'dev';
-  }, []);
-
   useEffect(() => {
     const saved = window.localStorage.getItem(LANG_KEY);
     if (saved === 'en' || saved === 'de') setLang(saved);
+
+    fetch('/build-info.json', { cache: 'no-store' })
+      .then(response => {
+        if (!response.ok) throw new Error('Build info is unavailable');
+        return response.json();
+      })
+      .then(info => setAppVersion(info.label || info.version || 'Unknown'))
+      .catch(() => setAppVersion('Local development'));
   }, []);
 
   const updateApp = async () => {
-    if ('serviceWorker' in navigator) {
-      const registrations = await navigator.serviceWorker.getRegistrations();
-      for (const reg of registrations) {
-        reg.update();
+    setIsUpdating(true);
+    setUpdateMessage('Checking for a new version…');
+
+    try {
+      const result = await updatePwa();
+      if (result === 'up-to-date') {
+        setUpdateMessage('You already have the latest version.');
+      } else if (result === 'unsupported') {
+        setUpdateMessage('Updates are available in the installed production app.');
       }
-      setTimeout(() => window.location.reload(), 500);
-    } else {
-      window.location.reload();
+    } catch (error) {
+      console.error('Could not update the PWA:', error);
+      setUpdateMessage('Could not install the update. Please try again.');
+    } finally {
+      setIsUpdating(false);
     }
   };
 
@@ -210,6 +224,11 @@ const Settings: React.FC = () => {
                   <div className="settings-muted">
                     App version: {appVersion}
                   </div>
+                  {updateMessage && (
+                    <div className="settings-update-message" role="status">
+                      {updateMessage}
+                    </div>
+                  )}
                 </div>
 
                 <IonButton
@@ -217,10 +236,11 @@ const Settings: React.FC = () => {
                   fill="solid"
                   color="light"
                   onClick={updateApp}
+                  disabled={isUpdating}
                   aria-label="Update app"
                 >
                   <IonIcon icon={refreshOutline} slot="start" />
-                  Update
+                  {isUpdating ? 'Checking…' : 'Update'}
                 </IonButton>
               </IonCardContent>
             </IonCard>
