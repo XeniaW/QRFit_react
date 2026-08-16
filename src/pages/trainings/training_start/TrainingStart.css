@@ -96,19 +96,49 @@ input[type='number'] {
 }
 
 .trainingProgressCard__mascot {
+  position: relative;
+  display: grid;
   grid-column: 1;
   grid-row: 1 / span 2;
   width: 100%;
+  min-height: 145px;
   max-width: 170px;
   margin: 0 auto;
-  transform-origin: center bottom;
-  animation: ploppy-running 3.8s ease-in-out infinite;
+  place-items: center;
+}
+
+.trainingProgressCard__glow {
+  position: absolute;
+  width: 125px;
+  height: 125px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(185, 162, 232, 0.42),
+    rgba(185, 162, 232, 0)
+  );
+  animation: training-ploppy-glow 3.2s ease-in-out infinite;
 }
 
 .trainingProgressCard__image {
+  position: relative;
+  z-index: 1;
   display: block;
-  width: 100%;
+  width: min(100%, 145px);
   height: auto;
+  filter: drop-shadow(0 9px 11px rgba(85, 67, 115, 0.12));
+  animation: training-ploppy-float 2.4s ease-in-out infinite alternate;
+}
+
+.trainingProgressCard__shadow {
+  position: absolute;
+  bottom: 5px;
+  width: 82px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(71, 54, 94, 0.16);
+  filter: blur(3px);
+  animation: training-ploppy-shadow 2.4s ease-in-out infinite alternate;
 }
 
 .advisorCardTitle {
@@ -138,18 +168,25 @@ input[type='number'] {
   font-weight: 700;
 }
 
-@keyframes ploppy-running {
-  0%,
-  100% {
-    transform: translateY(0) scale(1);
-  }
-  50% {
-    transform: translateY(-2px) scale(1.012);
-  }
+@keyframes training-ploppy-float {
+  from { transform: translateY(3px) rotate(-0.5deg); }
+  to { transform: translateY(-7px) rotate(0.5deg); }
+}
+
+@keyframes training-ploppy-shadow {
+  from { opacity: 0.72; transform: scaleX(1); }
+  to { opacity: 0.34; transform: scaleX(0.76); }
+}
+
+@keyframes training-ploppy-glow {
+  0%, 100% { opacity: 0.55; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.08); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .trainingProgressCard__mascot {
+  .trainingProgressCard__glow,
+  .trainingProgressCard__image,
+  .trainingProgressCard__shadow {
     animation: none;
   }
 }

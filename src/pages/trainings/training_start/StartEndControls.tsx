@@ -28,11 +28,13 @@ const StartEndControls: React.FC<StartEndControlsProps> = ({
       {isRunning && (
         <div className="advisorCard trainingProgressCard">
           <div className="trainingProgressCard__mascot" aria-hidden="true">
+            <span className="trainingProgressCard__glow" />
             <img
               src="/assets/ploppy/ploppy-running.png"
               alt=""
               className="trainingProgressCard__image"
             />
+            <span className="trainingProgressCard__shadow" />
           </div>
           <div className="advisorCardTitle">Training in progress</div>
           <div className="advisorCardSub">

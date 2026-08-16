@@ -39,6 +39,42 @@
   font-size: 1.3rem;
 }
 
+.muscle-spread-content {
+  padding-top: 4px;
+}
+
+.muscle-spread-content .welcome-card__text {
+  display: block;
+  color: var(--ion-color-medium-shade);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.muscle-spread-range {
+  margin: 16px 0 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.58);
+}
+
+.muscle-spread-segment {
+  min-height: 40px;
+  --background: transparent;
+}
+
+.muscle-spread-segment ion-segment-button {
+  min-height: 36px;
+  --border-radius: 11px;
+  --indicator-color: white;
+  --indicator-box-shadow: 0 4px 12px rgba(95, 72, 132, 0.12);
+}
+
+.muscle-spread-segment ion-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
 .statistics-machine-card {
   margin: 30px 0;
   border-radius: 18px;

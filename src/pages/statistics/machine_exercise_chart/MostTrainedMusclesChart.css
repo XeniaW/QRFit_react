@@ -1,0 +1,68 @@
+.muscle-spread-chart {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.muscle-spread-summary {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 16px;
+  background: linear-gradient(
+    135deg,
+    rgba(190, 218, 209, 0.48),
+    rgba(185, 162, 232, 0.18)
+  );
+}
+
+.muscle-spread-summary__icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  color: white;
+  background: linear-gradient(135deg, #b9a2e8, #8269b5);
+}
+
+.muscle-spread-summary__icon ion-icon { font-size: 1.35rem; }
+.muscle-spread-summary span,
+.muscle-spread-summary strong { display: block; }
+.muscle-spread-summary span {
+  margin-bottom: 3px;
+  color: var(--ion-color-medium-shade);
+  font-size: 0.7rem;
+}
+.muscle-spread-summary strong {
+  color: var(--ion-text-color);
+  font-size: 0.9rem;
+}
+.muscle-spread-summary__coverage {
+  color: var(--ion-color-primary-shade);
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.muscle-spread-radar {
+  position: relative;
+  min-height: 300px;
+  margin: 0 -6px -8px;
+  overflow: hidden;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 50% 46%, rgba(185, 162, 232, 0.13), transparent 48%),
+    rgba(255, 255, 255, 0.3);
+}
+
+.muscle-spread-radar__hint {
+  position: absolute;
+  right: 30px;
+  bottom: 10px;
+  left: 30px;
+  color: var(--ion-color-medium-shade);
+  font-size: 0.7rem;
+  text-align: center;
+}

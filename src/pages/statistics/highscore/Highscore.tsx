@@ -416,15 +416,15 @@ export const HighscoreContent: React.FC<HighscoreContentProps> = ({
           <span>Training balance</span>
           <IonCardTitle>Muscle spread</IonCardTitle>
         </IonCardHeader>
-        <IonCardContent>
+        <IonCardContent className="muscle-spread-content">
           <IonText className="welcome-card__text">
-            This chart shows how many workouts involved each muscle group. Each
-            muscle is counted once per workout, regardless of how many sets
-            targeted it.
+            See which muscle groups appear in your workouts and where your
+            training could use more balance.
           </IonText>
 
-          <div style={{ marginTop: 12, marginBottom: 12 }}>
+          <div className="muscle-spread-range">
             <IonSegment
+              className="muscle-spread-segment"
               value={muscleRange}
               onIonChange={e => {
                 const v = e.detail.value;
@@ -432,28 +432,28 @@ export const HighscoreContent: React.FC<HighscoreContentProps> = ({
                   setMuscleRange(v);
               }}
             >
-              <IonSegmentButton value="week">
+              <IonSegmentButton
+                value="week"
+                onClick={() => setMuscleRange('week')}
+              >
                 <IonLabel>Week</IonLabel>
               </IonSegmentButton>
-              <IonSegmentButton value="month">
+              <IonSegmentButton
+                value="month"
+                onClick={() => setMuscleRange('month')}
+              >
                 <IonLabel>Month</IonLabel>
               </IonSegmentButton>
-              <IonSegmentButton value="all">
+              <IonSegmentButton
+                value="all"
+                onClick={() => setMuscleRange('all')}
+              >
                 <IonLabel>All</IonLabel>
               </IonSegmentButton>
             </IonSegment>
           </div>
 
-          {muscleData.length > 0 ? (
-            <MostTrainedMusclesChart data={muscleData} />
-          ) : (
-            <IonText
-              color="medium"
-              style={{ display: 'block', marginTop: '1em' }}
-            >
-              no muscle data yet
-            </IonText>
-          )}
+          <MostTrainedMusclesChart data={muscleData} />
         </IonCardContent>
       </IonCard>
 
