@@ -69,4 +69,7 @@ export interface CalendarLog {
   mood?: 'good' | 'neutral' | 'bad';
   note?: string;
   on_period?: boolean;
+  planned_workout?: boolean;
+  workout_title?: string;
+  workout_time?: string;
 }

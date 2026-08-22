@@ -1,147 +1,64 @@
-.react-calendar {
-  width: 100%;
-  border: none;
-  font-family: inherit;
-  background-color: white;
-  color: #222;
-  border-radius: 12px;
-  padding: 0.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-
-.react-calendar__tile {
-  background: none;
-  border-radius: 6px;
-  height: 3.5rem;
-  font-size: 1rem;
-  color: inherit;
-  position: relative; /* needed for our dot positioning */
-}
-
-.react-calendar__tile--active {
-  background-color: #3880ff;
-  color: white;
-}
-
-.react-calendar__tile:enabled:hover {
-  background-color: #e6f0ff;
-}
-
-.react-calendar__navigation {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 0.5rem;
-}
-
-.react-calendar__navigation button {
-  background: none;
-  font-size: 1rem;
-  color: #3880ff;
-}
-
-/* ---- PHASE HIGHLIGHTS ---- */
-
-/* Menstruation (period) */
-.calendar-tile--menstruation {
-  background-color: #ffe5e5 !important;
-  color: #800000 !important;
-  border-radius: 6px;
-}
-
-/* Ovulation */
-.calendar-tile--ovulation {
-  background-color: #fff3cd !important;
-  color: #856404 !important;
-  border-radius: 6px;
-}
-
-/* Today outline */
-.calendar-tile--today {
-  border: 2px solid #3880ff !important;
-  border-radius: 50% !important;
-}
-
-/* ---- CUSTOM DOTS ---- */
-
-/* Center the dots inside each tile */
-.tile-dots {
-  position: absolute;
-  bottom: 4px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 4px;
-}
-
-/* Workout dot (green) */
-.dot--workout {
-  width: 8px;
-  height: 8px;
-  background-color: green;
-  border-radius: 50%;
-}
-
-/* Note/log dot (grey) */
-.dot--note {
-  width: 8px;
-  height: 8px;
-  background-color: grey;
-  border-radius: 50%;
-}
-
-/* Current day: square with semi-transparent purple background */
-.calendar-tile--today {
-  background-color: rgba(139, 92, 246, 0.3) !important; /* #8b5cf6 @ 30% */
-  border: none !important;
-  border-radius: 6px !important; /* match the other tiles */
-}
-
-/* Legend container, reuse your existing sizing and font */
-.calendar-legend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem;
-  font-size: 0.875rem;
-  margin-top: 1rem; /* space above calendar */
-}
-
-/* Each legend entry: dot or swatch + label */
-.calendar-legend .legend-item {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-/* Reuse your 8px dots */
-.dot--workout,
-.dot--note {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-
-/* Swatches for background phases (slightly bigger) */
-.calendar-legend .legend-swatch {
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-  border: 1px solid #ccc;
-  display: inline-block;
-}
-
-/* Specific colors */
-.calendar-legend .dot--workout {
-  background-color: green;
-}
-.calendar-legend .dot--note {
-  background-color: grey;
-}
-.calendar-legend .legend-swatch--menstruation {
-  background-color: #ffe5e5;
-  border-color: #800000;
-}
-.calendar-legend .legend-swatch--ovulation {
-  background-color: #fff3cd;
-  border-color: #856404;
-}
+.calendar-content { --background: #f8f5fb; }
+.calendar-shell { width: min(760px, 100%); margin: 0 auto; padding: 18px 16px 46px; }
+.calendar-intro { min-height: 205px; display: grid; grid-template-columns: 1fr 145px; align-items: center; gap: 8px; overflow: hidden; padding: 22px 10px 20px 23px; border: 1px solid rgba(125,94,153,.12); border-radius: 26px; background: linear-gradient(135deg, #eee3f8, #fff 58%, #e5f4ee); box-shadow: 0 14px 34px rgba(72,52,86,.08); }
+.calendar-intro > div > span, .calendar-section-heading span, .cycle-overview span:first-child { color: #80649d; font-size: .67rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.calendar-intro h1 { margin: 5px 0 7px; color: #392f40; font-size: 1.45rem; line-height: 1.12; }
+.calendar-intro p { margin: 0 0 14px; color: #716677; font-size: .78rem; line-height: 1.45; }
+.calendar-intro img { width: 155px; max-width: none; transform: translateX(-7px); }
+.cycle-overview { margin-top: 14px; padding: 18px; border: 1px solid rgba(78,61,90,.08); border-radius: 22px; background: #fff; box-shadow: 0 9px 26px rgba(64,48,74,.06); }
+.cycle-overview__top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 13px; }
+.cycle-overview h2 { margin: 4px 0 0; color: #3e3444; font-size: 1.05rem; }
+.cycle-overview__top b { padding: 6px 9px; border-radius: 999px; background: #eee7f5; color: #76568f; font-size: .67rem; }
+.cycle-overview ion-progress-bar { height: 8px; overflow: hidden; border-radius: 99px; --background: #eee8f2; --progress-background: linear-gradient(90deg, #b99bd2, #80649d); }
+.cycle-overview__details { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 13px; }
+.cycle-overview__details > span { display: grid; gap: 2px; color: #514758; font-size: .75rem; font-weight: 700; text-transform: none; letter-spacing: 0; }
+.cycle-overview__details small { color: #918795; font-size: .65rem; font-weight: 500; }
+.cycle-overview > p { margin: 12px 0 0; color: #968c9a; font-size: .64rem; }
+.cycle-overview--empty { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.cycle-overview--empty p { max-width: 470px; margin: 7px 0 0; color: #7b7180; font-size: .72rem; line-height: 1.45; }
+.calendar-month-card { margin-top: 26px; padding: 18px 12px 15px; border: 1px solid rgba(78,61,90,.08); border-radius: 24px; background: #fff; box-shadow: 0 10px 28px rgba(64,48,74,.06); }
+.calendar-section-heading { padding: 0 6px 11px; }
+.calendar-section-heading h2 { margin: 4px 0 0; color: #3c3342; font-size: 1.12rem; }
+.react-calendar { width: 100%; padding: 0; border: 0; background: transparent; color: #3d3542; font-family: inherit; }
+.react-calendar__navigation { display: grid; grid-template-columns: 42px 42px 1fr 42px 42px; align-items: center; height: 48px; margin: 0 0 6px; }
+.react-calendar__navigation button { min-width: 0; border-radius: 12px; background: transparent; color: #6d527e; font-size: .9rem; font-weight: 700; }
+.react-calendar__navigation button:enabled:hover, .react-calendar__navigation button:enabled:focus { background: #f0e9f5; }
+.react-calendar__month-view__weekdays { color: #988d9d; font-size: .62rem; font-weight: 800; text-transform: uppercase; }
+.react-calendar__month-view__weekdays abbr { text-decoration: none; }
+.react-calendar__month-view__days__day--neighboringMonth { opacity: .34; }
+.react-calendar__tile { position: relative; height: 50px; padding: 7px 4px 15px; border-radius: 13px; background: transparent; color: inherit; font-size: .8rem; }
+.react-calendar__tile:enabled:hover, .react-calendar__tile:enabled:focus { background: #f2edf6; }
+.react-calendar__tile--active { background: #80649d !important; color: #fff !important; }
+.calendar-tile--menstruation { background: #f7dde5 !important; color: #8b5062 !important; }
+.calendar-tile--ovulation { background: #efe2f7 !important; color: #725187 !important; }
+.calendar-tile--today { box-shadow: inset 0 0 0 2px #9b7bb4; }
+.tile-dots { position: absolute; bottom: 7px; left: 50%; display: flex; gap: 3px; transform: translateX(-50%); }
+.dot--workout, .dot--planned, .dot--note { display: inline-block; width: 6px; height: 6px; flex: 0 0 auto; border-radius: 50%; }
+.dot--workout { background: #5f9d83; }
+.dot--planned { background: #8f6fac; }
+.dot--note { background: #b6acba; }
+.calendar-legend { display: flex; flex-wrap: wrap; gap: 8px 13px; align-items: center; margin-top: 12px; padding: 12px 7px 2px; border-top: 1px solid #eee9f1; color: #766c7b; font-size: .67rem; }
+.calendar-legend .legend-item { display: flex; align-items: center; gap: 5px; }
+.calendar-legend .legend-swatch { width: 10px; height: 10px; display: inline-block; border-radius: 3px; }
+.legend-swatch--menstruation { background: #f7dde5; }
+.legend-swatch--ovulation { background: #efe2f7; }
+.calendar-log-modal { --border-radius: 26px 26px 0 0; }
+.calendar-log-modal ion-header ion-button { --color: #725187; font-weight: 800; }
+.calendar-log-modal ion-footer ion-toolbar { --padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+.calendar-modal-content { --padding-start: 17px; --padding-end: 17px; --padding-top: 14px; --padding-bottom: 22px; --background: #faf8fc; }
+.calendar-form-section { margin-bottom: 12px; padding: 15px; border: 1px solid #eae4ee; border-radius: 18px; background: #fff; }
+.calendar-form-label, .calendar-form-section > ion-label { display: block; margin-bottom: 10px; color: #675b6e; font-size: .73rem; font-weight: 700; }
+.mood-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mood-options button { display: grid; justify-items: center; gap: 4px; padding: 10px 5px; border: 1px solid #e7e0eb; border-radius: 14px; background: #fbf9fc; color: #746b79; }
+.mood-options button.selected { border-color: #987ab0; background: #eee7f5; color: #614975; }
+.mood-options b { font-size: 1.25rem; }.mood-options span { font-size: .68rem; font-weight: 700; }
+.calendar-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.calendar-toggle-row > div { display: grid; gap: 3px; }.calendar-toggle-row strong { color: #4b424f; font-size: .8rem; }.calendar-toggle-row small { color: #8d838f; font-size: .66rem; line-height: 1.35; }
+.workout-plan-fields ion-input, .calendar-form-section ion-textarea { margin-bottom: 11px; border: 1px solid #e3dce8; border-radius: 13px; --padding-start: 12px; --padding-end: 12px; --background: #fbf9fc; }
+.external-calendar-actions { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 4px; }
+.external-calendar-actions ion-button { flex: 1 1 170px; margin: 0; font-size: .7rem; }
+.workout-plan-fields p { margin: 10px 2px 0; color: #918695; font-size: .64rem; line-height: 1.4; }
+.calendar-modal-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 7px 12px; }
+.calendar-modal-footer ion-button:last-child { min-width: 145px; }
+.calendar-save-error { margin: 0 5px 12px; color: var(--ion-color-danger); font-size: .72rem; }
+@media (max-width: 420px) { .calendar-intro { grid-template-columns: 1fr 115px; padding-left: 18px; }.calendar-intro img { width: 130px; }.calendar-intro h1 { font-size: 1.25rem; }.cycle-overview--empty { align-items: flex-start; flex-direction: column; }.react-calendar__tile { height: 46px; } }

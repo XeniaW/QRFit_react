@@ -1,0 +1,53 @@
+.private-beta-gate {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: max(24px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+  background: linear-gradient(145deg, #f5eefb 0%, #fcfafc 52%, #edf7f2 100%);
+  color: #3e3444;
+}
+
+.private-beta-card {
+  width: min(720px, 100%);
+  min-height: 390px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 245px;
+  align-items: center;
+  gap: 22px;
+  overflow: hidden;
+  padding: 46px 34px 40px 48px;
+  border: 1px solid rgba(125, 94, 153, .13);
+  border-radius: 32px;
+  background: rgba(255, 255, 255, .88);
+  box-shadow: 0 24px 70px rgba(72, 52, 86, .12);
+}
+
+.private-beta-eyebrow { color: #80649d; font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.private-beta-copy h1 { margin: 9px 0 10px; font-size: clamp(1.65rem, 4vw, 2.25rem); line-height: 1.08; }
+.private-beta-copy > p { max-width: 390px; margin: 0 0 28px; color: #756a7a; line-height: 1.55; }
+.private-beta-form label { display: block; margin: 0 0 8px 3px; color: #675b6e; font-size: .76rem; font-weight: 750; }
+.private-beta-input-row { display: flex; gap: 9px; }
+.private-beta-input-row input { width: 100%; min-width: 0; height: 50px; padding: 0 16px; border: 1px solid #ded4e5; border-radius: 16px; outline: none; background: #fbf9fc; color: #413747; font: inherit; }
+.private-beta-input-row input:focus { border-color: #9071a8; box-shadow: 0 0 0 3px rgba(144, 113, 168, .14); }
+.private-beta-input-row button { min-width: 104px; height: 50px; padding: 0 19px; border: 0; border-radius: 999px; background: #80649d; color: #fff; font: inherit; font-weight: 750; cursor: pointer; }
+.private-beta-input-row button:disabled { opacity: .5; cursor: default; }
+.private-beta-error { margin: 9px 3px 0; color: #a3455e; font-size: .73rem; }
+.private-beta-ploppy { position: relative; display: grid; place-items: center; min-height: 265px; }
+.private-beta-halo { position: absolute; width: 220px; height: 220px; border-radius: 50%; background: #eee3f8; box-shadow: 0 18px 45px rgba(102, 75, 123, .16); }
+.private-beta-ploppy img { position: relative; z-index: 1; width: 225px; max-height: 255px; object-fit: contain; }
+
+@media (max-width: 620px) {
+  .private-beta-card { grid-template-columns: 1fr; padding: 34px 24px 26px; text-align: center; }
+  .private-beta-copy { order: 2; }
+  .private-beta-copy > p { margin-right: auto; margin-left: auto; }
+  .private-beta-ploppy { min-height: 190px; }
+  .private-beta-halo { width: 175px; height: 175px; }
+  .private-beta-ploppy img { width: 185px; max-height: 205px; }
+  .private-beta-form label { text-align: left; }
+}
+
+@media (max-width: 390px) {
+  .private-beta-input-row { flex-direction: column; }
+  .private-beta-input-row button { width: 100%; }
+}

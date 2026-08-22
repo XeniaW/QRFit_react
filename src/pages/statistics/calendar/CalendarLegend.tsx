@@ -5,7 +5,11 @@ const CalendarLegend: React.FC = () => (
   <div className="calendar-legend">
     <div className="legend-item">
       <span className="dot--workout" />
-      <span>Workout</span>
+      <span>Completed</span>
+    </div>
+    <div className="legend-item">
+      <span className="dot--planned" />
+      <span>Planned</span>
     </div>
     <div className="legend-item">
       <span className="dot--note" />

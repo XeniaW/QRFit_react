@@ -8,6 +8,7 @@ import {
   IonButton,
   IonContent,
   IonIcon,
+  IonBackButton,
 } from '@ionic/react';
 import { settingsOutline } from 'ionicons/icons';
 import Calendar from 'react-calendar';
@@ -60,15 +61,27 @@ const CalendarWidget: React.FC = () => {
   const [mood, setMood] = useState<'good' | 'neutral' | 'bad'>();
   const [note, setNote] = useState('');
   const [onPeriod, setOnPeriod] = useState(false);
+  const [plannedWorkout, setPlannedWorkout] = useState(false);
+  const [workoutTitle, setWorkoutTitle] = useState('Workout');
+  const [workoutTime, setWorkoutTime] = useState('18:00');
   const [showLogModal, setShowLogModal] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
   // Settings modal
-  const [cycleLength, setCycleLength] = useState(28);
-  const [periodLength, setPeriodLength] = useState(4);
+  const savedCalendarSettings = (() => {
+    try { return JSON.parse(localStorage.getItem(`pl_calendar_settings_${auth.currentUser?.uid || 'local'}`) || '{}'); }
+    catch { return {}; }
+  })();
+  const [cycleLength, setCycleLength] = useState(Number(savedCalendarSettings.cycleLength) || 28);
+  const [periodLength, setPeriodLength] = useState(Number(savedCalendarSettings.periodLength) || 4);
   const [showSettings, setShowSettings] = useState(false);
 
   const userId = auth.currentUser?.uid;
   const msPerDay = 1000 * 60 * 60 * 24;
+
+  useEffect(() => {
+    localStorage.setItem(`pl_calendar_settings_${userId || 'local'}`, JSON.stringify({ cycleLength, periodLength }));
+  }, [cycleLength, periodLength, userId]);
 
   // Fetch logs + workouts
   useEffect(() => {
@@ -128,6 +141,7 @@ const CalendarWidget: React.FC = () => {
 
   // Open log modal
   const openDay = (date: Date) => {
+    setSaveError('');
     setSelectedDate(date);
     const ds = formatLocal(date);
     const existing = logs.find(l => l.date === ds);
@@ -135,10 +149,16 @@ const CalendarWidget: React.FC = () => {
       setMood(existing.mood);
       setNote(existing.note || '');
       setOnPeriod(existing.on_period || false);
+      setPlannedWorkout(existing.planned_workout || false);
+      setWorkoutTitle(existing.workout_title || 'Workout');
+      setWorkoutTime(existing.workout_time || '18:00');
     } else {
       setMood(undefined);
       setNote('');
       setOnPeriod(false);
+      setPlannedWorkout(false);
+      setWorkoutTitle('Workout');
+      setWorkoutTime('18:00');
     }
     setShowLogModal(true);
   };
@@ -150,13 +170,22 @@ const CalendarWidget: React.FC = () => {
     const newLog: CalendarLog = {
       user_id: userId,
       date: ds,
-      ...(mood && { mood }),
-      ...(note.trim() && { note: note.trim() }),
-      ...(onPeriod && { on_period: true }),
+      mood,
+      note: note.trim(),
+      on_period: onPeriod,
+      planned_workout: plannedWorkout,
+      workout_title: plannedWorkout ? workoutTitle.trim() || 'Workout' : '',
+      workout_time: plannedWorkout ? workoutTime || '18:00' : '',
     };
-    await calendarRepository.save(newLog);
-    setLogs(await calendarRepository.list(userId));
-    setShowLogModal(false);
+    try {
+      setSaveError('');
+      const saved = await calendarRepository.save(newLog);
+      setLogs(current => [...current.filter(log => log.date !== ds), saved]);
+      setShowLogModal(false);
+    } catch (error) {
+      console.error('Could not save calendar day:', error);
+      setSaveError('Could not save this day locally. Please try again.');
+    }
   };
 
   // Tile CSS classes
@@ -189,9 +218,11 @@ const CalendarWidget: React.FC = () => {
     const ds = formatLocal(date);
     const hasWorkout = workoutDates.has(ds);
     const hasLog = logs.some(l => l.date === ds);
+    const hasPlannedWorkout = logs.some(l => l.date === ds && l.planned_workout);
     return (
       <div className="tile-dots">
         {hasWorkout && <span className="dot--workout" />}
+        {hasPlannedWorkout && <span className="dot--planned" />}
         {hasLog && <span className="dot--note" />}
       </div>
     );
@@ -201,11 +232,36 @@ const CalendarWidget: React.FC = () => {
     ? logs.find(l => l.date === formatLocal(selectedDate))
     : undefined;
 
+  const calendarRange = () => {
+    if (!selectedDate) return null;
+    const [hours, minutes] = (workoutTime || '18:00').split(':').map(Number);
+    const start = new Date(selectedDate);
+    start.setHours(hours || 0, minutes || 0, 0, 0);
+    const end = new Date(start.getTime() + 60 * 60 * 1000);
+    const compact = (date: Date) => `${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}T${String(date.getHours()).padStart(2, '0')}${String(date.getMinutes()).padStart(2, '0')}00`;
+    return { start, end, compactStart: compact(start), compactEnd: compact(end) };
+  };
+
+  const downloadCalendarEvent = () => {
+    const range = calendarRange(); if (!range) return;
+    const escape = (value: string) => value.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//PawerLifting//Local Calendar//EN', 'BEGIN:VEVENT', `UID:${Date.now()}@pawerlifting.local`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')}`, `DTSTART:${range.compactStart}`, `DTEND:${range.compactEnd}`, `SUMMARY:${escape(workoutTitle.trim() || 'Workout')}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+    const link = document.createElement('a'); link.href = url; link.download = `pawerlifting-${formatLocal(range.start)}.ics`; link.click(); URL.revokeObjectURL(url);
+  };
+
+  const openGoogleCalendar = () => {
+    const range = calendarRange(); if (!range) return;
+    const params = new URLSearchParams({ action: 'TEMPLATE', text: workoutTitle.trim() || 'Workout', dates: `${range.compactStart}/${range.compactEnd}`, details: 'Planned with PawerLifting' });
+    window.open(`https://calendar.google.com/calendar/render?${params.toString()}`, '_blank', 'noopener,noreferrer');
+  };
+
   return (
     <IonPage>
       <IonHeader>
         <IonToolbar>
-          <IonTitle>Mood & Cycle Calendar</IonTitle>
+          <IonButtons slot="start"><IonBackButton defaultHref="/my/advisor" /></IonButtons>
+          <IonTitle>Calendar</IonTitle>
           <IonButtons slot="end">
             <IonButton onClick={() => setShowSettings(true)}>
               <IonIcon icon={settingsOutline} />
@@ -214,7 +270,12 @@ const CalendarWidget: React.FC = () => {
         </IonToolbar>
       </IonHeader>
 
-      <IonContent className="ion-padding">
+      <IonContent className="calendar-content">
+        <main className="calendar-shell">
+        <section className="calendar-intro">
+          <div><span>Your private rhythm</span><h1>Plan gently, train consistently</h1><p>Workouts, mood and cycle notes stay together on this device.</p><IonButton shape="round" onClick={() => openDay(new Date())}>Log today</IonButton></div>
+          <img src="/assets/ploppy/ploppy-calendar-assistant.png" alt="Ploppy holding a calendar" />
+        </section>
         <CycleDayReview
           currentDay={currentDay}
           cycleLength={cycleLength}
@@ -223,15 +284,10 @@ const CalendarWidget: React.FC = () => {
           nextPeriodInDays={nextPeriodInDays}
           currentPhase={currentPhase}
           onLogToday={() => openDay(new Date())}
+          hasCycleData={logs.some(log => log.on_period)}
         />
-
-        <Calendar
-          onClickDay={openDay}
-          tileClassName={({ date }) => getTileClass(date)}
-          tileContent={renderTileContent}
-        />
-
-        <CalendarLegend />
+        <section className="calendar-month-card"><div className="calendar-section-heading"><span>Tap any day</span><h2>Your month at a glance</h2></div><Calendar onClickDay={openDay} tileClassName={({ date }) => getTileClass(date)} tileContent={renderTileContent} /><CalendarLegend /></section>
+        </main>
       </IonContent>
 
       <LogModal
@@ -244,8 +300,17 @@ const CalendarWidget: React.FC = () => {
         setNote={setNote}
         onPeriod={onPeriod}
         setOnPeriod={setOnPeriod}
+        plannedWorkout={plannedWorkout}
+        setPlannedWorkout={setPlannedWorkout}
+        workoutTitle={workoutTitle}
+        setWorkoutTitle={setWorkoutTitle}
+        workoutTime={workoutTime}
+        setWorkoutTime={setWorkoutTime}
         saveLog={saveLog}
+        downloadCalendarEvent={downloadCalendarEvent}
+        openGoogleCalendar={openGoogleCalendar}
         existingLog={existingLog}
+        saveError={saveError}
       />
 
       <SettingsModal

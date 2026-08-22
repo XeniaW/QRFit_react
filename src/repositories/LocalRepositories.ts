@@ -121,7 +121,9 @@ export const calendarRepository = {
   },
   async save(log: CalendarLog) {
     const id = `${log.user_id}_${log.date}`;
-    await localDatabase.put('calendar_logs', id, log.user_id, { ...log, id }, new Date(`${log.date}T00:00:00`).getTime());
+    const saved = { ...log, id };
+    await localDatabase.put('calendar_logs', id, log.user_id, saved, new Date(`${log.date}T00:00:00`).getTime());
+    return saved;
   },
 };
 

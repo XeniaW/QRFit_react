@@ -3,10 +3,13 @@ import ReactDOM from 'react-dom';
 import App from './App';
 import * as serviceWorkerRegistration from './serviceWorkerRegistration';
 import reportWebVitals from './reportWebVitals';
+import PrivateBetaGate from './components/access/PrivateBetaGate';
 
 ReactDOM.render(
   <React.StrictMode>
-    <App />
+    <PrivateBetaGate>
+      <App />
+    </PrivateBetaGate>
   </React.StrictMode>,
   document.getElementById('root')
 );
