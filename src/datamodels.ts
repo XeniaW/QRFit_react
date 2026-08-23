@@ -17,6 +17,7 @@ export interface Exercise {
   id?: string;
   name: string;
   muscles: string[]; // Array of muscles targeted
+  tracking_mode?: 'weight' | 'bodyweight' | 'assistance';
   video?: {
     provider?: 'youtube';
     videoId?: string;

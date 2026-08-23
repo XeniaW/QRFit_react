@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   IonPage,
   IonHeader,
@@ -61,11 +61,18 @@ const CalendarWidget: React.FC = () => {
   const [mood, setMood] = useState<'good' | 'neutral' | 'bad'>();
   const [note, setNote] = useState('');
   const [onPeriod, setOnPeriod] = useState(false);
-  const [plannedWorkout, setPlannedWorkout] = useState(false);
-  const [workoutTitle, setWorkoutTitle] = useState('Workout');
+  const [workoutTitle, setWorkoutTitle] = useState('');
   const [workoutTime, setWorkoutTime] = useState('18:00');
   const [showLogModal, setShowLogModal] = useState(false);
   const [saveError, setSaveError] = useState('');
+
+  // Month navigation
+  const [activeMonth, setActiveMonth] = useState(() => {
+    const today = new Date();
+    return new Date(today.getFullYear(), today.getMonth(), 1);
+  });
+  const swipeStartX = useRef<number | null>(null);
+  const didSwipe = useRef(false);
 
   // Settings modal
   const savedCalendarSettings = (() => {
@@ -149,15 +156,13 @@ const CalendarWidget: React.FC = () => {
       setMood(existing.mood);
       setNote(existing.note || '');
       setOnPeriod(existing.on_period || false);
-      setPlannedWorkout(existing.planned_workout || false);
-      setWorkoutTitle(existing.workout_title || 'Workout');
+      setWorkoutTitle(existing.workout_title || '');
       setWorkoutTime(existing.workout_time || '18:00');
     } else {
       setMood(undefined);
       setNote('');
       setOnPeriod(false);
-      setPlannedWorkout(false);
-      setWorkoutTitle('Workout');
+      setWorkoutTitle('');
       setWorkoutTime('18:00');
     }
     setShowLogModal(true);
@@ -167,15 +172,16 @@ const CalendarWidget: React.FC = () => {
   const saveLog = async () => {
     if (!userId || !selectedDate) return;
     const ds = formatLocal(selectedDate);
+    const hasWorkoutPlan = Boolean(workoutTitle.trim());
     const newLog: CalendarLog = {
       user_id: userId,
       date: ds,
       mood,
       note: note.trim(),
       on_period: onPeriod,
-      planned_workout: plannedWorkout,
-      workout_title: plannedWorkout ? workoutTitle.trim() || 'Workout' : '',
-      workout_time: plannedWorkout ? workoutTime || '18:00' : '',
+      planned_workout: hasWorkoutPlan,
+      workout_title: hasWorkoutPlan ? workoutTitle.trim() : '',
+      workout_time: hasWorkoutPlan ? workoutTime || '18:00' : '',
     };
     try {
       setSaveError('');
@@ -256,6 +262,32 @@ const CalendarWidget: React.FC = () => {
     window.open(`https://calendar.google.com/calendar/render?${params.toString()}`, '_blank', 'noopener,noreferrer');
   };
 
+  const moveMonth = (offset: number) => {
+    setActiveMonth(current => new Date(current.getFullYear(), current.getMonth() + offset, 1));
+  };
+
+  const handleCalendarTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
+    swipeStartX.current = event.touches[0]?.clientX ?? null;
+    didSwipe.current = false;
+  };
+
+  const handleCalendarTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
+    if (swipeStartX.current === null) return;
+    const endX = event.changedTouches[0]?.clientX ?? swipeStartX.current;
+    const distance = endX - swipeStartX.current;
+    swipeStartX.current = null;
+
+    if (Math.abs(distance) < 45) return;
+    didSwipe.current = true;
+    moveMonth(distance < 0 ? 1 : -1);
+    window.setTimeout(() => { didSwipe.current = false; }, 300);
+  };
+
+  const handleDayClick = (date: Date) => {
+    if (didSwipe.current) return;
+    openDay(date);
+  };
+
   return (
     <IonPage>
       <IonHeader>
@@ -286,7 +318,7 @@ const CalendarWidget: React.FC = () => {
           onLogToday={() => openDay(new Date())}
           hasCycleData={logs.some(log => log.on_period)}
         />
-        <section className="calendar-month-card"><div className="calendar-section-heading"><span>Tap any day</span><h2>Your month at a glance</h2></div><Calendar onClickDay={openDay} tileClassName={({ date }) => getTileClass(date)} tileContent={renderTileContent} /><CalendarLegend /></section>
+        <section className="calendar-month-card"><div className="calendar-section-heading"><span>Your calendar</span><h2>Your month at a glance</h2></div><div className="calendar-swipe-area" onTouchStart={handleCalendarTouchStart} onTouchEnd={handleCalendarTouchEnd}><Calendar activeStartDate={activeMonth} onActiveStartDateChange={({ activeStartDate }) => activeStartDate && setActiveMonth(activeStartDate)} onClickDay={handleDayClick} tileClassName={({ date }) => getTileClass(date)} tileContent={renderTileContent} /></div><CalendarLegend /></section>
         </main>
       </IonContent>
 
@@ -300,8 +332,6 @@ const CalendarWidget: React.FC = () => {
         setNote={setNote}
         onPeriod={onPeriod}
         setOnPeriod={setOnPeriod}
-        plannedWorkout={plannedWorkout}
-        setPlannedWorkout={setPlannedWorkout}
         workoutTitle={workoutTitle}
         setWorkoutTitle={setWorkoutTitle}
         workoutTime={workoutTime}

@@ -1,4 +1,7 @@
 .private-beta-gate {
+  position: fixed;
+  z-index: 99999;
+  inset: 0;
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;

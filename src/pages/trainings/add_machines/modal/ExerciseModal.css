@@ -1,0 +1,18 @@
+.exercise-picker-modal { --border-radius: 26px 26px 0 0; }
+.exercise-picker-content { --background: #f8f5fb; --padding-start: 16px; --padding-end: 16px; --padding-top: 14px; --padding-bottom: 22px; }
+.exercise-picker-intro { padding: 5px 4px 15px; }
+.exercise-picker-intro > span { color: #80649d; font-size: .67rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.exercise-picker-intro h2 { margin: 5px 0 6px; color: #3e3444; font-size: 1.16rem; }
+.exercise-picker-intro p { margin: 0; color: #7c7181; font-size: .73rem; line-height: 1.45; }
+.exercise-picker-list { display: grid; gap: 10px; }
+.exercise-picker-card { position: relative; width: 100%; display: flex; align-items: flex-start; gap: 12px; padding: 15px; border: 1px solid rgba(78,61,90,.09); border-radius: 18px; background: #fff; color: #443a49; text-align: left; box-shadow: 0 7px 20px rgba(64,48,74,.05); }
+.exercise-picker-card.is-selected { border-color: #9272aa; background: linear-gradient(135deg, #f0e8f6, #fff); box-shadow: 0 9px 24px rgba(112,81,136,.12); }
+.exercise-picker-card__check { width: 22px; height: 22px; flex: 0 0 22px; display: grid; place-items: center; margin-top: 1px; border: 1.5px solid #cfc3d6; border-radius: 50%; color: #80649d; }
+.exercise-picker-card.is-selected .exercise-picker-card__check { border-color: transparent; }
+.exercise-picker-card__check ion-icon { font-size: 23px; }
+.exercise-picker-card__copy { min-width: 0; display: grid; gap: 9px; }
+.exercise-picker-card__copy strong { font-size: .88rem; }
+.exercise-picker-card__muscles { display: flex; flex-wrap: wrap; gap: 5px; }
+.exercise-picker-card__muscles i { padding: 4px 8px; border-radius: 999px; background: #f0ebf3; color: #725d7c; font-size: .62rem; font-style: normal; font-weight: 700; }
+.exercise-picker-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 8px 13px max(8px, env(safe-area-inset-bottom)); }
+.exercise-picker-actions ion-button:last-child { min-width: 145px; }

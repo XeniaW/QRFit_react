@@ -33,6 +33,7 @@ import {
   calculateDuration,
   deleteTrainingSession,
 } from '../../../utils/TrainingSessionUtils';
+import { getExerciseTrackingMode, trackingLabel } from '../../../utils/ExerciseTracking';
 import { useAuth } from '../../../auth';
 import { useParams, useHistory } from 'react-router-dom';
 import {
@@ -103,7 +104,8 @@ const TrainingSessionDetails: React.FC = () => {
         let muscles: string[] = [];
 
         if (exerciseName) {
-          const ex = exercises.find(e => e?.name === exerciseName);
+          const normalizedExerciseName = exerciseName.trim().toLocaleLowerCase();
+          const ex = exercises.find(e => e?.name?.trim().toLocaleLowerCase() === normalizedExerciseName);
           muscles = Array.isArray(ex?.muscles) ? ex!.muscles : [];
         } else {
           // fallback: aggregate all muscles for this machine
@@ -269,6 +271,8 @@ const TrainingSessionDetails: React.FC = () => {
                     : `${sets.length} ${sets.length === 1 ? 'set' : 'sets'}`;
 
                 const imageSrc = getMachineImageUrl(machine);
+                const exercise = machine.exercises?.find(item => item.name.trim().toLocaleLowerCase() === exerciseName?.trim().toLocaleLowerCase());
+                const trackingMode = getExerciseTrackingMode(machine.title, exercise || (exerciseName ? { name: exerciseName } : undefined));
 
                 return (
                   <IonAccordion
@@ -294,14 +298,14 @@ const TrainingSessionDetails: React.FC = () => {
                       <div className="session-set-row session-set-row--header">
                         <span>Set</span>
                         <span>Reps</span>
-                        <span>Weight</span>
+                        <span>{trackingLabel(trackingMode)}</span>
                       </div>
                       {sets.length > 0 ? (
                         sets.map((set, setIndex) => (
                           <div className="session-set-row" key={`${set.set_number}-${setIndex}`}>
                             <span>{set.set_number || setIndex + 1}</span>
                             <strong>{set.reps}</strong>
-                            <strong>{set.weight} kg</strong>
+                            <strong>{trackingMode === 'bodyweight' && !set.weight ? 'Bodyweight' : `${set.weight} kg`}</strong>
                           </div>
                         ))
                       ) : (

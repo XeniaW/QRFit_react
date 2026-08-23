@@ -10,7 +10,7 @@ import {
   IonTitle,
   IonIcon,
 } from '@ionic/react';
-import { listOutline, qrCodeOutline } from 'ionicons/icons';
+import { informationCircleOutline, listOutline, qrCodeOutline } from 'ionicons/icons';
 import { getDoc, doc } from 'firebase/firestore';
 import { useLocation, useHistory } from 'react-router-dom';
 
@@ -29,11 +29,6 @@ import {
   removeSetFromWorkout,
   removeMachineFromWorkout,
 } from '../../../services/WorkoutRepository';
-import {
-  startQRScan,
-  handleAddMachineById,
-} from '../../../services/QRScannerService';
-
 import AddMachinesFromTheList from '../add_machines/from_list/AddMachinesFromTheList';
 import ExerciseModal from '../add_machines/modal/ExerciseModal';
 import TextModal from '../add_machines/modal/TextModal';
@@ -41,7 +36,6 @@ import TextModal from '../add_machines/modal/TextModal';
 // Subcomponents
 import StartEndControls from './StartEndControls';
 import MachineSessionsAccordion from './MachineSessionsAccordion';
-import QRCameraOverlay from './QRCameraOverlay';
 
 import { useTrainingStore } from '../../../stores/useTrainingStore';
 
@@ -52,6 +46,7 @@ import {
 } from '../../../services/BrowserNotificationService';
 
 import { firestore } from '../../../firebase';
+import { getExerciseTrackingMode } from '../../../utils/ExerciseTracking';
 
 const StartTrainingSession: React.FC = () => {
   // -- Timer --
@@ -83,7 +78,6 @@ const StartTrainingSession: React.FC = () => {
   const [machineNames, setMachineNames] = useState<{ [key: string]: string }>(
     {}
   );
-  const [isScanning, setIsScanning] = useState(false);
   const [showTextModal, setShowTextModal] = useState(false);
   const [selectedSessionIndex, setSelectedSessionIndex] = useState<
     number | null
@@ -91,6 +85,7 @@ const StartTrainingSession: React.FC = () => {
   const [selectedMachine, setSelectedMachine] = useState<Machines | null>(null);
   const [showExerciseModal, setShowExerciseModal] = useState(false);
   const [selectedExercise, setSelectedExercise] = useState<string | null>(null);
+  const [showQRInfo, setShowQRInfo] = useState(false);
 
   // -- On mount: hydrate local session and restore notification --
   useEffect(() => {
@@ -286,15 +281,15 @@ const StartTrainingSession: React.FC = () => {
     setMachineSessions(updated);
   };
 
-  const handleQRScan = async () => {
-    setIsScanning(true);
-    const id = await startQRScan();
-    if (id) {
-      const m = await handleAddMachineById(id);
-      if (m) handleMachineSelection(m);
-    }
-    setIsScanning(false);
-  };
+  const entrySession = selectedSessionIndex !== null ? machineSessions[selectedSessionIndex] : undefined;
+  const entryMachineTitle = entrySession
+    ? machineNames[entrySession.machine_ref.id]
+    : selectedMachine?.title;
+  const entryExerciseName = entrySession?.exercise_name || selectedExercise || undefined;
+  const entryExercise = selectedMachine?.exercises?.find(
+    exercise => exercise.name.trim().toLocaleLowerCase() === entryExerciseName?.trim().toLocaleLowerCase()
+  );
+  const entryTrackingMode = getExerciseTrackingMode(entryMachineTitle, entryExercise || (entryExerciseName ? { name: entryExerciseName } : undefined));
 
   // ---------- UI ----------
   return (
@@ -330,14 +325,10 @@ const StartTrainingSession: React.FC = () => {
                 <IonIcon icon={listOutline} slot="start" />
                 From list
               </IonButton>
-
-              <IonButton
-                className="quickCardBtn"
-                expand="block"
-                onClick={handleQRScan}
-              >
+              <IonButton className="quickCardBtn quickCardBtn--qr" expand="block" fill="outline" onClick={() => setShowQRInfo(true)}>
                 <IonIcon icon={qrCodeOutline} slot="start" />
                 From QR
+                <IonIcon icon={informationCircleOutline} slot="end" />
               </IonButton>
             </div>
           </div>
@@ -363,11 +354,19 @@ const StartTrainingSession: React.FC = () => {
           </IonContent>
         </IonModal>
 
-        {/* QR Camera Overlay */}
-        <QRCameraOverlay
-          isScanning={isScanning}
-          handleCancelQRScan={() => setIsScanning(false)}
-        />
+        <IonModal isOpen={showQRInfo} onDidDismiss={() => setShowQRInfo(false)} initialBreakpoint={0.62} breakpoints={[0, 0.62, 0.9]} className="qrInfoModal">
+          <IonHeader><IonToolbar><IonTitle>QR machine scan</IonTitle><IonButtons slot="end"><IonButton onClick={() => setShowQRInfo(false)}>Close</IonButton></IonButtons></IonToolbar></IonHeader>
+          <IonContent className="qrInfoContent">
+            <div className="qrInfoHero">
+              <div className="qrInfoHero__icon"><IonIcon icon={qrCodeOutline} /><span><IonIcon icon={informationCircleOutline} /></span></div>
+              <div><span>Working feature</span><h2>Scan. Add. Start your set.</h2></div>
+            </div>
+            <p>QR scanning already works in PawerLifting. It can add the correct machine to your active workout in seconds.</p>
+            <div className="qrInfoSupport"><strong>Why is scanning paused?</strong><p>For the feature to work in a real gym, its machines need PawerLifting QR labels connected to the catalogue. That needs support and cooperation from gyms.</p></div>
+            <p className="qrInfoCallout">Would you use this feature? Please let me know — and tell your gym about PawerLifting. Your interest can help bring QR scanning to your machines.</p>
+            <IonButton expand="block" shape="round" onClick={() => setShowQRInfo(false)}>Got it</IonButton>
+          </IonContent>
+        </IonModal>
 
         {/* Machine Sessions Accordion */}
         <div className="accordionCard">
@@ -395,6 +394,7 @@ const StartTrainingSession: React.FC = () => {
         {/* Exercise Modal */}
         <ExerciseModal
           isOpen={showExerciseModal}
+          machineTitle={selectedMachine?.title}
           exercises={selectedMachine?.exercises || []}
           onConfirm={handleExerciseSelection}
           onCancel={() => setShowExerciseModal(false)}
@@ -403,6 +403,7 @@ const StartTrainingSession: React.FC = () => {
         {/* Reps/Weight Modal */}
         <TextModal
           isOpen={showTextModal}
+          trackingMode={entryTrackingMode}
           onConfirm={
             selectedSessionIndex !== null
               ? handleAddSetToSession

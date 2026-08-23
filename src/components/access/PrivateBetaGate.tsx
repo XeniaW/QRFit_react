@@ -37,10 +37,10 @@ const PrivateBetaGate: React.FC = ({ children }) => {
     }
   };
 
-  if (hasAccess) return <>{children}</>;
-
   return (
-    <main className="private-beta-gate">
+    <>
+    {children}
+    {!hasAccess && <main className="private-beta-gate">
       <section className="private-beta-card" aria-labelledby="private-beta-title">
         <div className="private-beta-copy">
           <span className="private-beta-eyebrow">Private beta</span>
@@ -72,7 +72,8 @@ const PrivateBetaGate: React.FC = ({ children }) => {
           <img src="/assets/ploppy/ploppy.png" alt="" />
         </div>
       </section>
-    </main>
+    </main>}
+    </>
   );
 };
 

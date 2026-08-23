@@ -146,14 +146,19 @@ export const HighscoreContent: React.FC<HighscoreContentProps> = ({
 
         // 1) build exercise → muscles map + master muscle list
         const machinesSnap = await getDocs(collection(firestore, 'machines'));
-        const exerciseMusclesByName: Record<string, string[]> = {};
+        const exerciseMusclesByMachine: Record<string, string[]> = {};
         const muscleSet = new Set<string>();
+
+        const exerciseKey = (machineId: string, exerciseName: string) =>
+          `${machineId}::${exerciseName.trim().toLocaleLowerCase()}`;
 
         machinesSnap.docs.forEach(docSnap => {
           const m = docSnap.data() as any;
           (m.exercises ?? []).forEach((ex: any) => {
             const muscles: string[] = ex.muscles ?? [];
-            exerciseMusclesByName[ex.name] = muscles;
+            if (typeof ex.name === 'string') {
+              exerciseMusclesByMachine[exerciseKey(docSnap.id, ex.name)] = muscles;
+            }
 
             muscles.forEach((mus: string) => {
               if (mus && typeof mus === 'string') muscleSet.add(mus);
@@ -240,7 +245,9 @@ export const HighscoreContent: React.FC<HighscoreContentProps> = ({
 
           if (!sessionMuscles[sid]) sessionMuscles[sid] = new Set();
 
-          const muscles = exerciseMusclesByName[m.exercise_name] ?? [];
+          const muscles = mid && typeof m.exercise_name === 'string'
+            ? exerciseMusclesByMachine[exerciseKey(mid, m.exercise_name)] ?? []
+            : [];
           muscles.forEach((mus: string) => sessionMuscles[sid].add(mus));
 
           // fallback: infer start for sid if needed

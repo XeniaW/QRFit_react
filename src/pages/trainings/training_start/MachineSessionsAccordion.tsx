@@ -13,6 +13,7 @@ import { trash, add } from 'ionicons/icons';
 import { MachineSession } from '../../../datamodels';
 import { deleteMachineSession as deleteSessionService } from '../../../services/TrainingSessionService';
 import SetRow from './SetRow';
+import { getExerciseTrackingMode, trackingLabel } from '../../../utils/ExerciseTracking';
 
 interface MachineSessionsAccordionProps {
   machineSessions: MachineSession[];
@@ -66,6 +67,7 @@ const MachineSessionsAccordion: React.FC<MachineSessionsAccordionProps> = ({
             : '';
 
         const imgSrc = machineImages[machineId] || FALLBACK_IMG;
+        const trackingMode = getExerciseTrackingMode(title, session.exercise_name ? { name: session.exercise_name } : undefined);
 
         return (
           <IonAccordion key={session.id} value={session.id}>
@@ -108,7 +110,7 @@ const MachineSessionsAccordion: React.FC<MachineSessionsAccordionProps> = ({
                   Reps
                 </IonLabel>
                 <IonLabel style={{ fontSize: '.75rem', fontWeight: 'bold' }}>
-                  Weight
+                  {trackingLabel(trackingMode)}
                 </IonLabel>
               </IonItem>
 
@@ -119,6 +121,7 @@ const MachineSessionsAccordion: React.FC<MachineSessionsAccordionProps> = ({
                   setIndex={ui}
                   reps={set.reps}
                   weight={set.weight}
+                  trackingMode={trackingMode}
                   onRepsCommit={commitReps}
                   onWeightCommit={commitWeight}
                   handleRemoveSet={handleRemoveSet}

@@ -199,7 +199,8 @@ const TrainingSessionsWidget: React.FC<Props> = ({
               : [];
 
             if (exerciseName) {
-              const ex = exercises.find(e => e?.name === exerciseName);
+              const normalizedExerciseName = exerciseName.trim().toLocaleLowerCase();
+              const ex = exercises.find(e => e?.name?.trim().toLocaleLowerCase() === normalizedExerciseName);
               const muscles = Array.isArray(ex?.muscles) ? ex!.muscles : [];
               muscles.forEach(m => {
                 const t = typeof m === 'string' ? m.trim() : '';

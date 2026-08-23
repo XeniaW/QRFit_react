@@ -234,6 +234,24 @@ input[type='number'] {
   height: 44px;
   font-weight: 700;
 }
+.quickCardBtn--qr { --border-color: rgba(128, 100, 157, .5); --color: #725187; }
+.quickCardBtn--qr ion-icon[slot='end'] { margin-left: 7px; font-size: 17px; opacity: .8; }
+
+.qrInfoModal { --border-radius: 26px 26px 0 0; }
+.qrInfoContent { --background: #f8f5fb; --padding-start: 18px; --padding-end: 18px; --padding-top: 17px; --padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+.qrInfoHero { display: grid; grid-template-columns: 62px 1fr; align-items: center; gap: 13px; margin-bottom: 18px; }
+.qrInfoHero__icon { position: relative; width: 62px; height: 62px; display: grid; place-items: center; border-radius: 20px; background: linear-gradient(145deg, #eee3f8, #fff); color: #76588e; box-shadow: 0 9px 24px rgba(82,59,98,.1); }
+.qrInfoHero__icon > ion-icon { font-size: 31px; }
+.qrInfoHero__icon span { position: absolute; right: -3px; top: -4px; width: 22px; height: 22px; display: grid; place-items: center; border: 2px solid #f8f5fb; border-radius: 50%; background: #80649d; color: #fff; }
+.qrInfoHero__icon span ion-icon { font-size: 15px; }
+.qrInfoHero > div:last-child span { color: #80649d; font-size: .63rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+.qrInfoHero h2 { margin: 4px 0 0; color: #403646; font-size: 1.12rem; }
+.qrInfoContent > p { color: #746a78; font-size: .76rem; line-height: 1.5; }
+.qrInfoSupport { margin: 17px 0; padding: 15px; border: 1px solid rgba(128,100,157,.14); border-radius: 18px; background: #fff; }
+.qrInfoSupport strong { color: #4a404f; font-size: .79rem; }
+.qrInfoSupport p { margin: 6px 0 0; color: #7a7080; font-size: .71rem; line-height: 1.48; }
+.qrInfoCallout { padding: 13px 15px; border-radius: 16px; background: linear-gradient(135deg, #eee3f8, #edf7f2); color: #684f7a !important; font-weight: 700; }
+.qrInfoContent > ion-button { margin-top: 18px; }
 
 /* Accordion wrapper: grey outline + rounded like cards */
 .accordionCard {

@@ -15,8 +15,6 @@ interface LogModalProps {
   setNote: (note: string) => void;
   onPeriod: boolean;
   setOnPeriod: (value: boolean) => void;
-  plannedWorkout: boolean;
-  setPlannedWorkout: (value: boolean) => void;
   workoutTitle: string;
   setWorkoutTitle: (value: string) => void;
   workoutTime: string;
@@ -29,7 +27,8 @@ interface LogModalProps {
 }
 
 const LogModal: React.FC<LogModalProps> = props => {
-  const canSave = Boolean(props.mood || props.note.trim() || props.onPeriod || props.plannedWorkout || props.existingLog);
+  const canSave = Boolean(props.mood || props.note.trim() || props.onPeriod || props.workoutTitle.trim() || props.existingLog);
+  const hasWorkoutPlan = Boolean(props.workoutTitle.trim());
 
   return (
   <IonModal isOpen={props.isOpen} onDidDismiss={props.onDismiss} initialBreakpoint={0.92} breakpoints={[0, 0.92, 1]} className="calendar-log-modal">
@@ -49,20 +48,16 @@ const LogModal: React.FC<LogModalProps> = props => {
         <IonCheckbox checked={props.onPeriod} onIonChange={event => props.setOnPeriod(event.detail.checked)} />
       </section>
 
-      <section className="calendar-form-section calendar-toggle-row">
-        <div><strong>Plan a workout</strong><small>Keep the plan here or add a copy to another calendar.</small></div>
-        <IonCheckbox checked={props.plannedWorkout} onIonChange={event => props.setPlannedWorkout(event.detail.checked)} />
-      </section>
-
-      {props.plannedWorkout && <section className="calendar-form-section workout-plan-fields">
+      <section className="calendar-form-section workout-plan-fields">
+        <div className="workout-plan-heading"><strong>Workout plan</strong><small>Optional · leave the name empty if you only want to log the day.</small></div>
         <IonLabel>Workout name</IonLabel><IonInput value={props.workoutTitle} placeholder="e.g. Lower body" onIonInput={event => props.setWorkoutTitle(event.detail.value || '')} />
         <IonLabel>Time</IonLabel><IonInput type="time" value={props.workoutTime} onIonInput={event => props.setWorkoutTime(event.detail.value || '')} />
         <div className="external-calendar-actions">
-          <IonButton shape="round" fill="outline" onClick={props.downloadCalendarEvent}>Download .ics</IonButton>
-          <IonButton shape="round" fill="outline" onClick={props.openGoogleCalendar}>Open in Google Calendar</IonButton>
+          <IonButton shape="round" fill="outline" disabled={!hasWorkoutPlan} onClick={props.downloadCalendarEvent}>Download .ics</IonButton>
+          <IonButton shape="round" fill="outline" disabled={!hasWorkoutPlan} onClick={props.openGoogleCalendar}>Open in Google Calendar</IonButton>
         </div>
         <p>Nothing is synced automatically. Only the workout name, date and time are copied. Your mood, cycle data and private note stay local.</p>
-      </section>}
+      </section>
 
       <section className="calendar-form-section"><IonLabel>Private note · optional</IonLabel><IonTextarea value={props.note} placeholder="Energy, symptoms, a reminder…" autoGrow rows={3} onIonInput={event => props.setNote(event.detail.value || '')} /></section>
       {props.saveError && <p className="calendar-save-error" role="alert">{props.saveError}</p>}

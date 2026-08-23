@@ -10,17 +10,20 @@ import {
 } from '@ionic/react';
 
 import './TextModal.css';
+import { ExerciseTrackingMode, trackingLabel } from '../../../../utils/ExerciseTracking';
 
 interface TextModalProps {
   isOpen: boolean;
   onConfirm: (reps: number, weight: number) => void;
   onCancel: () => void;
+  trackingMode?: ExerciseTrackingMode;
 }
 
 const TextModal: React.FC<TextModalProps> = ({
   isOpen,
   onConfirm,
   onCancel,
+  trackingMode = 'weight',
 }) => {
   const [reps, setReps] = useState<string>('');
   const [weight, setWeight] = useState<string>('');
@@ -38,13 +41,14 @@ const TextModal: React.FC<TextModalProps> = ({
   // only used to enable/disable Confirm
   const isRepsValid = () => /^[1-9]\d*$/.test(reps);
   const isWeightValid = () => {
+    if (trackingMode === 'bodyweight' && !weight.trim()) return true;
     const norm = weight.replace(',', '.');
     return /^\d+(\.\d+)?$/.test(norm) && parseFloat(norm) > 0;
   };
 
   const handleConfirm = () => {
     if (!isRepsValid() || !isWeightValid()) return;
-    onConfirm(parseInt(reps, 10), parseFloat(weight.replace(',', '.')));
+    onConfirm(parseInt(reps, 10), weight.trim() ? parseFloat(weight.replace(',', '.')) : 0);
     setReps('');
     setWeight('');
   };
@@ -68,7 +72,7 @@ const TextModal: React.FC<TextModalProps> = ({
     >
       <IonHeader>
         <IonToolbar>
-          <IonTitle>Enter Reps and Weight</IonTitle>
+          <IonTitle>{trackingMode === 'bodyweight' ? 'Enter Reps' : `Enter Reps and ${trackingLabel(trackingMode)}`}</IonTitle>
         </IonToolbar>
       </IonHeader>
       <IonContent className="set-entry-content">
@@ -100,10 +104,10 @@ const TextModal: React.FC<TextModalProps> = ({
           <IonInput
             ref={weightInputRef}
             className="set-entry-input"
-            label="Weight (kg)"
+            label={`${trackingLabel(trackingMode)} (kg)${trackingMode === 'bodyweight' ? ' · optional' : ''}`}
             labelPlacement="stacked"
             fill="outline"
-            placeholder="e.g. 25"
+            placeholder={trackingMode === 'bodyweight' ? 'Bodyweight' : 'e.g. 25'}
             value={weight}
             inputMode="decimal"
             enterkeyhint="done"
