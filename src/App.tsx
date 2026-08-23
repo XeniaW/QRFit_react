@@ -31,6 +31,7 @@ import GuestRoute from './GuestRoute';
 import WorkoutSyncMonitor from './services/WorkoutSyncMonitor';
 import LegalPage from './pages/legal/LegalPage';
 import ConsentBanner from './components/consent/ConsentBanner';
+import PWRecovery from './pages/pw-recovery/PWRecovery';
 
 setupIonicReact();
 
@@ -97,6 +98,9 @@ const App: React.FC = () => {
 
               <Route exact path="/privacy"><LegalPage kind="privacy" /></Route>
               <Route exact path="/imprint"><LegalPage kind="imprint" /></Route>
+              <Route exact path="/pw-recovery">
+                <GuestRoute><PWRecovery /></GuestRoute>
+              </Route>
 
               <Route path="/my">
                 <PrivateRoute>

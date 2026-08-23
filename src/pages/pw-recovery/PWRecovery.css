@@ -1,0 +1,16 @@
+.recovery-content { --background: linear-gradient(145deg,#eee4f7,#faf8fc 48%,#e7f4ed); }
+.recovery-header ion-toolbar { --background: rgba(255,255,255,.92); --border-color: rgba(110,85,126,.1); color: #4a3c51; }
+.recovery-shell { min-height: 100%; display: grid; place-items: center; padding: 45px 20px; }
+.recovery-card { width: min(100%,780px); display: grid; grid-template-columns: minmax(220px,.8fr) minmax(320px,1.2fr); align-items: center; gap: 34px; padding: 42px; border: 1px solid rgba(112,82,133,.1); border-radius: 32px; background: rgba(255,255,255,.93); box-shadow: 0 22px 55px rgba(69,49,80,.1); }
+.recovery-mascot { position: relative; display: grid; place-items: center; min-height: 270px; isolation: isolate; }
+.recovery-mascot span { position: absolute; z-index: -1; width: 245px; height: 245px; border-radius: 50%; background: #f0e7f6; box-shadow: 0 18px 38px rgba(89,61,108,.13); }
+.recovery-mascot img { width: min(100%,260px); max-height: 280px; object-fit: contain; filter: drop-shadow(0 14px 13px rgba(75,55,88,.12)); }
+.recovery-form { padding: 0; }
+.recovery-form .auth-form__intro h1,.recovery-success h1 { margin: 6px 0 8px; color: #403646; font-size: clamp(1.65rem,3vw,2.2rem); line-height: 1.08; }
+.recovery-note { margin: -3px 0 0; color: #8a7f8e; font-size: .64rem; line-height: 1.4; text-align: center; }
+.recovery-success { display: grid; gap: 11px; align-content: center; }
+.recovery-success > ion-icon { padding: 10px; border-radius: 50%; background: #e5f3eb; color: #5e9078; font-size: 32px; }
+.recovery-success > span { color: #80649d; font-size: .65rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.recovery-success p { margin: 0 0 8px; color: #7b7180; font-size: .76rem; line-height: 1.55; }
+.recovery-success .auth-text-action { justify-self: center; }
+@media(max-width:680px){.recovery-shell{padding:22px 14px}.recovery-card{grid-template-columns:1fr;gap:12px;padding:28px 22px}.recovery-mascot{min-height:175px}.recovery-mascot span{width:170px;height:170px}.recovery-mascot img{max-height:190px}}

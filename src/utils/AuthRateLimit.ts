@@ -1,8 +1,9 @@
 type AttemptState = { attempts: number[] };
+type AuthAction = 'login' | 'register' | 'password-reset';
 
-const keyFor = (action: 'login' | 'register') => `pl_auth_attempts_${action}`;
+const keyFor = (action: AuthAction) => `pl_auth_attempts_${action}`;
 
-export const getAuthRetryAfter = (action: 'login' | 'register', maxAttempts: number, windowMs: number) => {
+export const getAuthRetryAfter = (action: AuthAction, maxAttempts: number, windowMs: number) => {
   const now = Date.now();
   let state: AttemptState = { attempts: [] };
   try { state = JSON.parse(localStorage.getItem(keyFor(action)) || '{"attempts":[]}'); } catch { /* ignore invalid local state */ }
@@ -12,7 +13,7 @@ export const getAuthRetryAfter = (action: 'login' | 'register', maxAttempts: num
   return Math.max(1, Math.ceil((windowMs - (now - attempts[0])) / 1000));
 };
 
-export const recordAuthAttempt = (action: 'login' | 'register', windowMs: number) => {
+export const recordAuthAttempt = (action: AuthAction, windowMs: number) => {
   const now = Date.now();
   let state: AttemptState = { attempts: [] };
   try { state = JSON.parse(localStorage.getItem(keyFor(action)) || '{"attempts":[]}'); } catch { /* ignore invalid local state */ }
@@ -20,4 +21,4 @@ export const recordAuthAttempt = (action: 'login' | 'register', windowMs: number
   localStorage.setItem(keyFor(action), JSON.stringify({ attempts: [...attempts, now] }));
 };
 
-export const clearAuthAttempts = (action: 'login' | 'register') => localStorage.removeItem(keyFor(action));
+export const clearAuthAttempts = (action: AuthAction) => localStorage.removeItem(keyFor(action));
