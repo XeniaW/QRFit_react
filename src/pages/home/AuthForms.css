@@ -1,0 +1,15 @@
+.auth-form { display: grid; gap: 14px; width: min(100%, 460px); margin: 0 auto; padding: 17px 4px 28px; }
+.auth-form__intro { margin-bottom: 4px; }
+.auth-form__intro span { color: #80649d; font-size: .65rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.auth-form__intro h2 { margin: 5px 0 6px; color: #403646; font-size: 1.25rem; }
+.auth-form__intro p { margin: 0; color: #7b7180; font-size: .72rem; line-height: 1.45; }
+.auth-input { --border-radius: 15px; --border-color: #ded5e3; --highlight-color-focused: #80649d; }
+.auth-text-action { justify-self: end; padding: 0; border: 0; background: none; color: #725187; font-size: .71rem; font-weight: 700; cursor: pointer; }
+.auth-error { margin: 0; padding: 10px 12px; border-radius: 12px; background: #faedf0; color: #9a4058; font-size: .71rem; line-height: 1.4; }
+.auth-password-hint, .auth-security-note { margin: -7px 2px 0; color: #8a7f8e; font-size: .64rem; }
+.auth-password-hint.is-invalid { color: #a0475e; }
+.auth-consent-row { display: flex; align-items: flex-start; gap: 9px; color: #726878; font-size: .69rem; line-height: 1.4; }
+.auth-consent-row ion-checkbox { flex: 0 0 auto; margin-top: 1px; }
+.auth-consent-row button { padding: 0; border: 0; background: none; color: #725187; font: inherit; font-weight: 700; text-decoration: underline; }
+.auth-security-note { text-align: center; }
+.auth-honeypot { position: absolute !important; left: -10000px !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none !important; }

@@ -1,0 +1,10 @@
+.consent-banner { position: fixed; z-index: 90000; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); left: 16px; width: min(760px, calc(100% - 32px)); margin: 0 auto; display: grid; grid-template-columns: 1fr auto; gap: 22px; align-items: end; padding: 20px; border: 1px solid rgba(128,100,157,.17); border-radius: 24px; background: rgba(255,255,255,.97); box-shadow: 0 20px 60px rgba(54,39,65,.2); backdrop-filter: blur(16px); }
+.consent-banner__copy > span { color: #80649d; font-size: .63rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.consent-banner h2 { margin: 5px 0 7px; color: #3f3545; font-size: 1rem; }
+.consent-banner p { max-width: 520px; margin: 0; color: #766c7b; font-size: .68rem; line-height: 1.48; }
+.consent-banner__links { display: flex; gap: 13px; margin-top: 9px; }
+.consent-banner__links button { padding: 0; border: 0; background: none; color: #725187; font-size: .67rem; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.consent-banner__actions { display: grid; gap: 7px; min-width: 190px; }
+.consent-banner__actions ion-button { margin: 0; font-size: .7rem; }
+@media (max-width: 650px) { .consent-banner { grid-template-columns: 1fr; gap: 14px; }.consent-banner__actions { grid-template-columns: 1fr 1fr; min-width: 0; } }
+@media (max-width: 390px) { .consent-banner__actions { grid-template-columns: 1fr; } }

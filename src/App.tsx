@@ -30,6 +30,7 @@ import PrivateRoute from './PrivateRoute'; // Import PrivateRoute
 import GuestRoute from './GuestRoute';
 import WorkoutSyncMonitor from './services/WorkoutSyncMonitor';
 import LegalPage from './pages/legal/LegalPage';
+import ConsentBanner from './components/consent/ConsentBanner';
 
 setupIonicReact();
 
@@ -103,6 +104,7 @@ const App: React.FC = () => {
                 </PrivateRoute>
               </Route>
             </Switch>
+            <ConsentBanner />
           </IonReactRouter>
         </AuthContext.Provider>
       </TimerProvider>

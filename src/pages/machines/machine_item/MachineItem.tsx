@@ -28,6 +28,7 @@ import { useRouteMatch } from 'react-router';
 import { Exercise, Machines } from '../../../datamodels';
 import MachineExerciseChart from '../../statistics/machine_exercise_chart/MachineExerciseChart';
 import { machineSessionRepository } from '../../../repositories/LocalRepositories';
+import { CONSENT_EVENT, ConsentChoice, readConsent } from '../../../components/consent/ConsentBanner';
 import {
   getMachineImageUrl,
   MACHINE_FALLBACK_IMAGE,
@@ -44,6 +45,13 @@ const MachineItem: React.FC = () => {
   const [brokenImage, setBrokenImage] = useState(false);
   const [videoExercise, setVideoExercise] = useState<Exercise | null>(null);
   const [allowYouTube, setAllowYouTube] = useState(false);
+  const [externalMediaAllowed, setExternalMediaAllowed] = useState(() => readConsent()?.externalMedia === true);
+
+  useEffect(() => {
+    const updateConsent = (event: Event) => setExternalMediaAllowed(Boolean((event as CustomEvent<ConsentChoice>).detail?.externalMedia));
+    window.addEventListener(CONSENT_EVENT, updateConsent);
+    return () => window.removeEventListener(CONSENT_EVENT, updateConsent);
+  }, []);
 
   useEffect(() => {
     getDoc(doc(firestore, 'machines', id)).then(found => {
@@ -183,7 +191,7 @@ const MachineItem: React.FC = () => {
                         </IonButton>
                       </div>
 
-                      {!allowYouTube ? (
+                      {!externalMediaAllowed && !allowYouTube ? (
                         <div className="exercise-video-consent">
                           <IonIcon icon={playCircleOutline} />
                           <h4>Ready to watch?</h4>
