@@ -20,8 +20,8 @@ import { FitnessProfile, fitnessProfileRepository } from '../../../repositories/
 import { updatePwa } from '../../../services/PwaUpdateService';
 import { useAppearance } from '../../../contexts/AppearanceContext';
 import BrandMark from '../../../components/brand/BrandMark';
+import { useLanguage } from '../../../contexts/LanguageContext';
 
-const LANG_KEY = 'pl_lang';
 const emptyProfile: FitnessProfile = {
   displayName: '', height: null, weightHistory: [], updatedAt: 0,
 };
@@ -35,7 +35,7 @@ const tutorialSlides = [
 const Settings: React.FC = () => {
   const history = useHistory();
   const { mascotEnabled, setMode } = useAppearance();
-  const [lang, setLang] = useState<'en' | 'de'>('en');
+  const { language, setLanguage } = useLanguage();
   const [showDeleteAlert, setShowDeleteAlert] = useState(false);
   const [showExportAlert, setShowExportAlert] = useState(false);
   const [showTutorial, setShowTutorial] = useState(false);
@@ -53,8 +53,6 @@ const Settings: React.FC = () => {
   const importInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem(LANG_KEY);
-    if (saved === 'en' || saved === 'de') setLang(saved);
     fetch('/build-info.json', { cache: 'no-store' })
       .then(response => response.ok ? response.json() : Promise.reject())
       .then(info => setAppVersion(info.label || info.version || 'Unknown'))
@@ -170,7 +168,7 @@ const Settings: React.FC = () => {
         <IonCard className="settings-panel"><IonCardContent>
           <div className="settings-panel-row"><div><strong>App update</strong><small>Version {appVersion}{updateMessage && ` · ${updateMessage}`}</small></div><IonButton shape="round" fill="outline" onClick={updateApp} disabled={isUpdating}><IonIcon icon={refreshOutline} slot="start" />{isUpdating ? 'Checking…' : 'Update'}</IonButton></div>
           <div className="settings-divider" />
-          <div className="settings-panel-row"><div><strong>Language</strong><small>English / Deutsch</small></div><div className="language-toggle"><IonIcon icon={languageOutline} /><b>{lang === 'de' ? 'DE' : 'EN'}</b><IonToggle checked={lang === 'de'} onIonChange={event => { const next = event.detail.checked ? 'de' : 'en'; setLang(next); localStorage.setItem(LANG_KEY, next); }} /></div></div>
+          <div className="settings-panel-row"><div><strong>Language</strong><small>English / Deutsch</small></div><div className="language-toggle"><IonIcon icon={languageOutline} /><b>{language === 'de' ? 'DE' : 'EN'}</b><IonToggle checked={language === 'de'} onIonChange={event => setLanguage(event.detail.checked ? 'de' : 'en')} /></div></div>
           <div className="settings-divider" />
           <div className="settings-panel-row"><div><strong>Mascot mode</strong><small>{mascotEnabled ? 'Show Ploppy throughout the app' : 'Use the neutral interface'}</small></div><div className="language-toggle"><IonIcon icon={colorPaletteOutline} /><IonToggle checked={mascotEnabled} onIonChange={event => setMode(event.detail.checked ? 'mascot' : 'neutral')} /></div></div>
           <div className="settings-divider" />

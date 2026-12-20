@@ -30,6 +30,7 @@ import './Home.css';
 import LoginModal from '../login/LoginModal';
 import RegisterModal from '../registration/RegisterModal';
 import { publicSiteContent } from '../../config/PublicSiteContent';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 const socialIcons: Record<string, string> = {
   Instagram: logoInstagram,
@@ -38,6 +39,7 @@ const socialIcons: Record<string, string> = {
 
 const Home: React.FC = () => {
   const history = useHistory();
+  const { language, setLanguage } = useLanguage();
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authTab, setAuthTab] = useState<'login' | 'register'>('login');
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
@@ -73,6 +75,9 @@ const Home: React.FC = () => {
             </span>
           </IonTitle>
           <IonButtons slot="end">
+            <IonButton shape="round" fill="clear" aria-label="Change language" onClick={() => setLanguage(language === 'de' ? 'en' : 'de')}>
+              {language === 'de' ? 'EN' : 'DE'}
+            </IonButton>
             <IonButton
               shape="round"
               fill="clear"

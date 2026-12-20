@@ -22,6 +22,7 @@ import CalendarLegend from './CalendarLegend';
 import LogModal from './LogModal';
 import SettingsModal from './SettingsModal';
 import './CalendarWidget.css';
+import { useLanguage } from '../../../contexts/LanguageContext';
 
 // Format a Date to YYYY-MM-DD (for storage)
 const formatLocal = (date: Date) => {
@@ -52,6 +53,7 @@ const getPhaseForDay = (
 };
 
 const CalendarWidget: React.FC = () => {
+  const { language } = useLanguage();
   // Data
   const [logs, setLogs] = useState<CalendarLog[]>([]);
   const [workoutDates, setWorkoutDates] = useState<Set<string>>(new Set());
@@ -318,7 +320,7 @@ const CalendarWidget: React.FC = () => {
           onLogToday={() => openDay(new Date())}
           hasCycleData={logs.some(log => log.on_period)}
         />
-        <section className="calendar-month-card"><div className="calendar-section-heading"><span>Your calendar</span><h2>Your month at a glance</h2></div><div className="calendar-swipe-area" onTouchStart={handleCalendarTouchStart} onTouchEnd={handleCalendarTouchEnd}><Calendar activeStartDate={activeMonth} onActiveStartDateChange={({ activeStartDate }) => activeStartDate && setActiveMonth(activeStartDate)} onClickDay={handleDayClick} tileClassName={({ date }) => getTileClass(date)} tileContent={renderTileContent} /></div><CalendarLegend /></section>
+        <section className="calendar-month-card"><div className="calendar-section-heading"><span>Your calendar</span><h2>Your month at a glance</h2></div><div className="calendar-swipe-area" onTouchStart={handleCalendarTouchStart} onTouchEnd={handleCalendarTouchEnd}><Calendar locale={language === 'de' ? 'de-DE' : 'en-GB'} activeStartDate={activeMonth} onActiveStartDateChange={({ activeStartDate }) => activeStartDate && setActiveMonth(activeStartDate)} onClickDay={handleDayClick} tileClassName={({ date }) => getTileClass(date)} tileContent={renderTileContent} /></div><CalendarLegend /></section>
         </main>
       </IonContent>
 

@@ -5,14 +5,17 @@ import * as serviceWorkerRegistration from './serviceWorkerRegistration';
 import reportWebVitals from './reportWebVitals';
 import PrivateBetaGate from './components/access/PrivateBetaGate';
 import { AppearanceProvider } from './contexts/AppearanceContext';
+import { LanguageProvider } from './contexts/LanguageContext';
 
 ReactDOM.render(
   <React.StrictMode>
-    <AppearanceProvider>
-      <PrivateBetaGate>
-        <App />
-      </PrivateBetaGate>
-    </AppearanceProvider>
+    <LanguageProvider>
+      <AppearanceProvider>
+        <PrivateBetaGate>
+          <App />
+        </PrivateBetaGate>
+      </AppearanceProvider>
+    </LanguageProvider>
   </React.StrictMode>,
   document.getElementById('root')
 );
