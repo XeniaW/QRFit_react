@@ -36,7 +36,7 @@ const AppTabs: React.FC = () => {
     return <Redirect to="/" />;
   }
   return (
-    <IonTabs>
+    <IonTabs className="app-shell">
       <IonRouterOutlet>
         <Route exact path="/my/training">
           <Training />

@@ -25,11 +25,14 @@ import { useAuth } from '../../../auth';
 import { useHistory } from 'react-router-dom';
 import { useTrainingStore } from '../../../stores/useTrainingStore';
 import { fitnessProfileRepository, workoutRepository } from '../../../repositories/LocalRepositories';
+import { useAppearance } from '../../../contexts/AppearanceContext';
+import BrandMark from '../../../components/brand/BrandMark';
 
 import './Training.css';
 
 const Training: React.FC = () => {
   const { email, userId } = useAuth();
+  const { mascotEnabled } = useAppearance();
   const history = useHistory();
   const sessionId = useTrainingStore(state => state.sessionId);
   const hydrateFromStorage = useTrainingStore(state => state.hydrateFromStorage);
@@ -82,6 +85,10 @@ const Training: React.FC = () => {
   }, [userId]);
 
   useEffect(() => {
+    if (!mascotEnabled) {
+      document.documentElement.style.removeProperty('--ploppy-training-alert-image');
+      return;
+    }
     document.documentElement.style.setProperty(
       '--ploppy-training-alert-image',
       'url("/assets/ploppy/ploppy-training.png")'
@@ -92,7 +99,7 @@ const Training: React.FC = () => {
         '--ploppy-training-alert-image'
       );
     };
-  }, []);
+  }, [mascotEnabled]);
 
   const name = nickname || (email && email.includes('@') ? email.split('@')[0] : '') || 'Guest';
 
@@ -126,11 +133,7 @@ const Training: React.FC = () => {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <img
-                src="/assets/pl_icon/icon_nf_matt.png"
-                alt="Pawer Lifting"
-                style={{ height: 50, width: 'auto', display: 'block' }}
-              />
+              <BrandMark />
               <IonTitle size="small" style={{ padding: 0 }}>
                 Training
               </IonTitle>
@@ -153,7 +156,7 @@ const Training: React.FC = () => {
           <IonCol size="12">
             <IonCard className="welcome-card ploppy-hero">
               <IonCardContent className="ploppy-hero__content">
-                <div className="ploppy-hero__mascot" aria-hidden="true">
+                {mascotEnabled && <div className="ploppy-hero__mascot" aria-hidden="true">
                   <img
                     src={
                       showCompletedState
@@ -163,15 +166,15 @@ const Training: React.FC = () => {
                     alt=""
                     className="ploppy-hero__image"
                   />
-                </div>
+                </div>}
 
                 <div className="ploppy-hero__message">
                   <div className="ploppy-hero__eyebrow">Hi, {name}!</div>
                   <h1>{showCompletedState ? 'You made it!' : 'Ready to move?'}</h1>
                   <p>
                     {showCompletedState
-                      ? 'Ploppy is happy to see you moving toward your goals.'
-                      : "Ploppy is here to cheer you through today's workout."}
+                      ? (mascotEnabled ? 'Ploppy is happy to see you moving toward your goals.' : 'Your workout is saved. Keep building on your progress.')
+                      : (mascotEnabled ? "Ploppy is here to cheer you through today's workout." : 'Start a workout or continue with one of your routines.')}
                   </p>
                 </div>
               </IonCardContent>
@@ -274,7 +277,7 @@ const Training: React.FC = () => {
           onDidDismiss={() => setShowStartPrompt(false)}
           cssClass="workout-start-alert"
           header="Are you ready to pump?"
-          message="Ploppy is ready when you are."
+          message={mascotEnabled ? 'Ploppy is ready when you are.' : 'Start a new workout now?'}
           buttons={[
             { text: 'No', role: 'cancel' },
             { text: 'Yes', handler: handleConfirmStart },

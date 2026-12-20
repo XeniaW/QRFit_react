@@ -1,0 +1,4 @@
+.brand-mark { flex: 0 0 auto; }
+.brand-mark--mascot { width: 48px; height: 48px; object-fit: contain; }
+.brand-mark--neutral { position: relative; width: 42px; height: 42px; display: inline-grid; place-items: center; border: 1px solid #c9c5cd; border-radius: 50%; background: linear-gradient(145deg,#2c2e34,#555861); color: #fff; font-size: .82rem; font-weight: 850; letter-spacing: .06em; box-shadow: inset 0 0 0 3px rgba(255,255,255,.07), 0 5px 13px rgba(28,30,36,.13); }
+.brand-mark--neutral::after { content: ''; position: absolute; width: 7px; height: 7px; margin: 28px 0 0 28px; border-radius: 50%; background: #8a65a3; border: 2px solid #f7f7f8; }

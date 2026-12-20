@@ -1,0 +1,5 @@
+.app-bootstrap { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; background: #f7f5f9; color: #554a5b; }
+.app-bootstrap__content { display: grid; justify-items: center; gap: 13px; font-size: .78rem; font-weight: 700; }
+.app-bootstrap__spinner { width: 34px; height: 34px; border: 3px solid #ddd6e2; border-top-color: #80649d; border-radius: 50%; animation: app-bootstrap-spin .75s linear infinite; }
+@keyframes app-bootstrap-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .app-bootstrap__spinner { animation: none; border-color: #80649d; } }

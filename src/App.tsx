@@ -1,4 +1,4 @@
-import { IonApp, IonLoading, setupIonicReact } from '@ionic/react';
+import { IonApp, setupIonicReact } from '@ionic/react';
 import { Route, Switch } from 'react-router-dom';
 import { AuthContext } from './auth';
 import { IonReactRouter } from '@ionic/react-router';
@@ -32,6 +32,7 @@ import WorkoutSyncMonitor from './services/WorkoutSyncMonitor';
 import LegalPage from './pages/legal/LegalPage';
 import ConsentBanner from './components/consent/ConsentBanner';
 import PWRecovery from './pages/pw-recovery/PWRecovery';
+import './App.css';
 
 setupIonicReact();
 
@@ -71,7 +72,7 @@ const App: React.FC = () => {
   }, []);
 
   if (authState.loading) {
-    return <IonLoading isOpen />;
+    return <IonApp><div className="app-bootstrap" role="status" aria-live="polite"><div className="app-bootstrap__content"><span className="app-bootstrap__spinner" aria-hidden="true" /><span>Loading PawerLifting…</span></div></div></IonApp>;
   }
 
   return (

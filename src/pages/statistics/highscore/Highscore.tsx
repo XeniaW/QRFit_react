@@ -27,6 +27,7 @@ import MostTrainedMusclesChart, {
 } from '../machine_exercise_chart/MostTrainedMusclesChart';
 import { machineSessionRepository, statisticsRepository, workoutRepository } from '../../../repositories/LocalRepositories';
 import './Highscore.css';
+import { useAppearance } from '../../../contexts/AppearanceContext';
 
 interface Stats {
   workoutsCompleted: number;
@@ -101,6 +102,7 @@ type HighscoreContentProps = {
 export const HighscoreContent: React.FC<HighscoreContentProps> = ({
   middleContent,
 }) => {
+  const { mascotEnabled } = useAppearance();
   const [loading, setLoading] = useState(true);
 
   const [muscleRange, setMuscleRange] = useState<MuscleRange>('month');
@@ -376,7 +378,7 @@ export const HighscoreContent: React.FC<HighscoreContentProps> = ({
           <span className="ploppy-loader__shadow" />
         </div>
         <div className="ploppy-loader__copy">
-          <strong>Ploppy is crunching your numbers</strong>
+          <strong>{mascotEnabled ? 'Ploppy is crunching your numbers' : 'Calculating your statistics'}</strong>
           <span>Getting your latest gains ready</span>
         </div>
         <div className="ploppy-loader__dots" aria-hidden="true">

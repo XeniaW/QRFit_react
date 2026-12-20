@@ -5,7 +5,7 @@ import {
 } from '@ionic/react';
 import {
   arrowBackOutline, arrowForwardOutline, barbellOutline, cloudUploadOutline,
-  documentTextOutline, downloadOutline, languageOutline, logOutOutline,
+  colorPaletteOutline, documentTextOutline, downloadOutline, languageOutline, logOutOutline,
   personOutline, playOutline, refreshOutline, shieldCheckmarkOutline, trashOutline,
 } from 'ionicons/icons';
 import { useHistory } from 'react-router-dom';
@@ -18,6 +18,8 @@ import { exportLocalData, importLocalData } from '../../../services/LocalDataTra
 import { localDatabase } from '../../../storage/LocalDatabase';
 import { FitnessProfile, fitnessProfileRepository } from '../../../repositories/LocalRepositories';
 import { updatePwa } from '../../../services/PwaUpdateService';
+import { useAppearance } from '../../../contexts/AppearanceContext';
+import BrandMark from '../../../components/brand/BrandMark';
 
 const LANG_KEY = 'pl_lang';
 const emptyProfile: FitnessProfile = {
@@ -32,6 +34,7 @@ const tutorialSlides = [
 
 const Settings: React.FC = () => {
   const history = useHistory();
+  const { mascotEnabled, setMode } = useAppearance();
   const [lang, setLang] = useState<'en' | 'de'>('en');
   const [showDeleteAlert, setShowDeleteAlert] = useState(false);
   const [showExportAlert, setShowExportAlert] = useState(false);
@@ -143,12 +146,12 @@ const Settings: React.FC = () => {
   const bmiPosition = bmi == null ? 0 : Math.max(0, Math.min(100, ((bmi - 15) / 25) * 100));
 
   return <IonPage>
-    <IonHeader><IonToolbar><div className="settings-header"><img src="/assets/pl_icon/icon_nf_matt.png" alt="Pawer Lifting" /><div><strong>User Area</strong><span>Your app, your pace, your data</span></div></div></IonToolbar></IonHeader>
+    <IonHeader><IonToolbar><div className="settings-header"><BrandMark /><div><strong>User Area</strong><span>Your app, your pace, your data</span></div></div></IonToolbar></IonHeader>
     <IonContent fullscreen className="settings-content">
       <main className="settings-shell">
         <section className="settings-hero">
-          <div><p className="settings-eyebrow">MEET YOUR GUIDE</p><h1>Need a paw?</h1><p>Ploppy shows you the essentials, one small step at a time.</p><IonButton shape="round" onClick={() => { setTutorialIndex(0); setShowTutorial(true); }}><IonIcon icon={playOutline} slot="start" />Start tutorial</IonButton></div>
-          <img src="/assets/ploppy/ploppy-advisor-idea.png" alt="Ploppy has an idea" />
+          <div><p className="settings-eyebrow">GET STARTED</p><h1>{mascotEnabled ? 'Need a paw?' : 'Your app, your way'}</h1><p>{mascotEnabled ? 'Ploppy shows you the essentials, one small step at a time.' : 'Review the essentials or adjust how PawerLifting looks and feels.'}</p><IonButton shape="round" onClick={() => { setTutorialIndex(0); setShowTutorial(true); }}><IonIcon icon={playOutline} slot="start" />Start tutorial</IonButton></div>
+          {mascotEnabled && <img src="/assets/ploppy/ploppy-advisor-idea.png" alt="Ploppy has an idea" />}
         </section>
 
         <h2 className="settings-section-title">Personal</h2>
@@ -169,6 +172,8 @@ const Settings: React.FC = () => {
           <div className="settings-divider" />
           <div className="settings-panel-row"><div><strong>Language</strong><small>English / Deutsch</small></div><div className="language-toggle"><IonIcon icon={languageOutline} /><b>{lang === 'de' ? 'DE' : 'EN'}</b><IonToggle checked={lang === 'de'} onIonChange={event => { const next = event.detail.checked ? 'de' : 'en'; setLang(next); localStorage.setItem(LANG_KEY, next); }} /></div></div>
           <div className="settings-divider" />
+          <div className="settings-panel-row"><div><strong>Mascot mode</strong><small>{mascotEnabled ? 'Show Ploppy throughout the app' : 'Use the neutral interface'}</small></div><div className="language-toggle"><IonIcon icon={colorPaletteOutline} /><IonToggle checked={mascotEnabled} onIonChange={event => setMode(event.detail.checked ? 'mascot' : 'neutral')} /></div></div>
+          <div className="settings-divider" />
           <div><strong>Local backup</strong><small className="block-note">Includes workouts, routines, statistics and your fitness profile.</small><div className="settings-button-row"><IonButton shape="round" onClick={() => setShowExportAlert(true)} disabled={isExporting}><IonIcon icon={downloadOutline} slot="start" />Export</IonButton><IonButton shape="round" fill="outline" onClick={() => importInput.current?.click()}><IonIcon icon={cloudUploadOutline} slot="start" />Import</IonButton></div></div>
           <input ref={importInput} type="file" accept="application/json,.json" hidden onChange={handleImport} />
         </IonCardContent></IonCard>
@@ -179,7 +184,7 @@ const Settings: React.FC = () => {
       <IonModal isOpen={showTutorial} onDidDismiss={() => setShowTutorial(false)} className="settings-modal">
         <div className="tutorial-modal">
           <div className="modal-top"><span>{tutorialIndex + 1} of {tutorialSlides.length}</span><IonButton fill="clear" onClick={() => setShowTutorial(false)}>Close</IonButton></div>
-          <div className="tutorial-art"><div className="tutorial-orbit"><img src="/assets/ploppy/ploppy-training.png" alt="Ploppy" /></div><IonIcon icon={tutorialSlides[tutorialIndex].icon} /></div>
+          <div className="tutorial-art">{mascotEnabled && <div className="tutorial-orbit"><img src="/assets/ploppy/ploppy-training.png" alt="Ploppy" /></div>}<IonIcon icon={tutorialSlides[tutorialIndex].icon} /></div>
           <div className="tutorial-copy"><p>PAWERLIFTING BASICS</p><h2>{tutorialSlides[tutorialIndex].title}</h2><span>{tutorialSlides[tutorialIndex].text}</span></div>
           <div className="tutorial-dots">{tutorialSlides.map((_, index) => <button key={index} className={index === tutorialIndex ? 'active' : ''} onClick={() => setTutorialIndex(index)} aria-label={`Tutorial step ${index + 1}`} />)}</div>
           <div className="tutorial-buttons"><IonButton shape="round" fill="outline" disabled={!tutorialIndex} onClick={() => setTutorialIndex(value => value - 1)}><IonIcon icon={arrowBackOutline} /></IonButton><IonButton shape="round" onClick={() => tutorialIndex === tutorialSlides.length - 1 ? setShowTutorial(false) : setTutorialIndex(value => value + 1)}>{tutorialIndex === tutorialSlides.length - 1 ? 'Got it' : 'Next'}<IonIcon icon={arrowForwardOutline} slot="end" /></IonButton></div>
@@ -189,7 +194,7 @@ const Settings: React.FC = () => {
       <IonModal isOpen={showProfile} onDidDismiss={() => setShowProfile(false)} className="settings-modal">
         <div className="profile-modal"><div className="modal-top"><div><p>LOCAL PROFILE</p><h2>Your fitness basics</h2></div><IonButton fill="clear" onClick={() => setShowProfile(false)}>Close</IonButton></div>
           <div className="profile-privacy"><IonIcon icon={shieldCheckmarkOutline} /><span>Saved only on this device. Every field is optional.</span></div>
-          <label>What should Ploppy call you?<input value={profile.displayName} maxLength={30} placeholder="Nickname" onChange={e => setProfile({ ...profile, displayName: e.target.value })} /></label>
+          <label>What should we call you?<input value={profile.displayName} maxLength={30} placeholder="Nickname" onChange={e => setProfile({ ...profile, displayName: e.target.value })} /></label>
           <label>Height in centimetres · optional<input type="number" inputMode="decimal" min="100" max="250" value={profile.height ?? ''} placeholder="e.g. 168 cm" onChange={e => setNumber('height', e.target.value)} /></label>
           <section className="weight-tracker">
             <div className="weight-heading"><div><strong>Weight progress</strong><small>{profile.weightHistory.length ? `${profile.weightHistory[profile.weightHistory.length - 1].weight} kg latest` : 'No measurements yet'}</small></div></div>

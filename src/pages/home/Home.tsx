@@ -14,6 +14,7 @@ import {
 import {
   barbellOutline,
   calendarOutline,
+  colorPaletteOutline,
   cubeOutline,
   downloadOutline,
   heartOutline,
@@ -122,6 +123,10 @@ const Home: React.FC = () => {
                   <IonIcon icon={sparklesOutline} />
                   Made independently in Germany
                 </span>
+                <span>
+                  <IonIcon icon={colorPaletteOutline} />
+                  Neutral or Ploppy mode — your choice
+                </span>
               </div>
             </div>
             <div className="landing-hero__visual">
@@ -129,14 +134,8 @@ const Home: React.FC = () => {
               <span className="landing-hero__energy landing-hero__energy--two" />
               <span className="landing-hero__energy landing-hero__energy--three" />
               <span className="landing-hero__halo" />
-              <img
-                src="/assets/ploppy/ploppy-training.png"
-                alt="Ploppy, the PawerLifting mascot"
-              />
-              <aside className="landing-ploppy-badge">
-                <span>Meet Ploppy</span>
-                <strong>Your guide to your healthy body!</strong>
-              </aside>
+              <img src="/assets/ploppy/ploppy-training.png" alt="Ploppy, the PawerLifting mascot" />
+              <aside className="landing-ploppy-badge"><span>Meet Ploppy</span><strong>Your guide to your healthy body!</strong></aside>
             </div>
           </section>
 

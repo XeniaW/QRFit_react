@@ -4,12 +4,15 @@ import App from './App';
 import * as serviceWorkerRegistration from './serviceWorkerRegistration';
 import reportWebVitals from './reportWebVitals';
 import PrivateBetaGate from './components/access/PrivateBetaGate';
+import { AppearanceProvider } from './contexts/AppearanceContext';
 
 ReactDOM.render(
   <React.StrictMode>
-    <PrivateBetaGate>
-      <App />
-    </PrivateBetaGate>
+    <AppearanceProvider>
+      <PrivateBetaGate>
+        <App />
+      </PrivateBetaGate>
+    </AppearanceProvider>
   </React.StrictMode>,
   document.getElementById('root')
 );

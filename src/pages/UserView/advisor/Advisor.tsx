@@ -21,6 +21,7 @@ import {
 } from 'ionicons/icons';
 
 import './Advisor.css';
+import BrandMark from '../../../components/brand/BrandMark';
 
 const Advisor: React.FC = () => {
   return (
@@ -37,11 +38,7 @@ const Advisor: React.FC = () => {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <img
-                src="/assets/pl_icon/icon_nf_matt.png"
-                alt="Pawer Lifting"
-                style={{ height: 50, width: 'auto', display: 'block' }}
-              />
+              <BrandMark />
               <strong>Muscle Advisor</strong>
             </div>
 

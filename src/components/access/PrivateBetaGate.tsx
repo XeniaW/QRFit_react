@@ -37,14 +37,14 @@ const PrivateBetaGate: React.FC = ({ children }) => {
     }
   };
 
+  if (hasAccess) return <>{children}</>;
+
   return (
-    <>
-    {children}
-    {!hasAccess && <main className="private-beta-gate">
+    <main className="private-beta-gate">
       <section className="private-beta-card" aria-labelledby="private-beta-title">
         <div className="private-beta-copy">
           <span className="private-beta-eyebrow">Private beta</span>
-          <h1 id="private-beta-title">Ploppy is getting things ready.</h1>
+          <h1 id="private-beta-title">PawerLifting private beta</h1>
           <p>PawerLifting is currently open to invited testers only.</p>
 
           <form onSubmit={unlock} className="private-beta-form">
@@ -67,13 +67,11 @@ const PrivateBetaGate: React.FC = ({ children }) => {
           </form>
         </div>
 
-        <div className="private-beta-ploppy" aria-hidden="true">
-          <span className="private-beta-halo" />
-          <img src="/assets/ploppy/ploppy.png" alt="" />
+        <div className="private-beta-mark" aria-hidden="true">
+          <img src="/assets/pl_icon/icon_f_matt.png" alt="" />
         </div>
       </section>
-    </main>}
-    </>
+    </main>
   );
 };
 

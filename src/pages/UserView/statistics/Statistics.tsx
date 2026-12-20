@@ -20,6 +20,7 @@ import { HighscoreContent } from '../../statistics/highscore/Highscore';
 import TrainingSessionsWidget from '../../trainings/training_sessions/TrainingSessionsWidget';
 
 import './Statistics.css';
+import BrandMark from '../../../components/brand/BrandMark';
 
 const Statistics: React.FC = () => {
   const [refreshVersion, setRefreshVersion] = useState(0);
@@ -44,11 +45,7 @@ const Statistics: React.FC = () => {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <img
-                src="/assets/pl_icon/icon_nf_matt.png"
-                alt="Pawer Lifting"
-                style={{ height: 50, width: 'auto', display: 'block' }}
-              />
+              <BrandMark />
               <strong>Statistics</strong>
             </div>
 

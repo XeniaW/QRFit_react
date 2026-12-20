@@ -1,0 +1,92 @@
+html[data-appearance='neutral'] .ploppy-hero__mascot,
+html[data-appearance='neutral'] .routines-intro__mascot,
+html[data-appearance='neutral'] .trainingProgressCard__mascot,
+html[data-appearance='neutral'] .ploppy-loader__scene,
+html[data-appearance='neutral'] .machine-list-intro > img,
+html[data-appearance='neutral'] .advisor-intro > img,
+html[data-appearance='neutral'] .calendar-intro > img,
+html[data-appearance='neutral'] .stats-overview-heading > img {
+  display: none !important;
+}
+
+html[data-appearance='neutral'] .ploppy-hero__content,
+html[data-appearance='neutral'] .routines-intro,
+html[data-appearance='neutral'] .machine-list-intro,
+html[data-appearance='neutral'] .advisor-intro,
+html[data-appearance='neutral'] .calendar-intro,
+html[data-appearance='neutral'] .trainingProgressCard {
+  grid-template-columns: 1fr !important;
+}
+
+html[data-appearance='neutral'] .workout-start-alert .alert-message::before {
+  display: none;
+}
+
+html[data-appearance='neutral'] .stats-overview-heading {
+  grid-template-columns: 1fr;
+}
+
+html[data-appearance='neutral'] .app-shell {
+  --ion-background-color: #f0f1f3;
+  --ion-background-color-rgb: 240, 241, 243;
+  --ion-text-color: #202228;
+  --ion-text-color-rgb: 32, 34, 40;
+  --ion-card-background: #fff;
+  --ion-item-background: #fff;
+  --ion-color-primary: #74518e;
+  --ion-color-primary-rgb: 116, 81, 142;
+  --ion-color-primary-shade: #66477d;
+  --ion-color-primary-tint: #826299;
+  --ion-color-primary-contrast: #fff;
+  --ion-color-secondary: #e3e4e7;
+  --ion-color-secondary-rgb: 227, 228, 231;
+  --ion-color-secondary-contrast: #25272d;
+  --ion-color-medium: #777a82;
+  --ion-color-medium-shade: #62656c;
+  --ion-toolbar-background: #f7f7f8;
+  --ion-tab-bar-background: #f7f7f8;
+  --ion-border-color: #d6d7dc;
+}
+
+html[data-appearance='neutral'] .app-shell ion-content,
+html[data-appearance='neutral'] .training-content,
+html[data-appearance='neutral'] .settings-content,
+html[data-appearance='neutral'] .statistics-content,
+html[data-appearance='neutral'] .advisor-content,
+html[data-appearance='neutral'] .machines-content,
+html[data-appearance='neutral'] .calendar-content {
+  --background: #f0f1f3;
+}
+
+html[data-appearance='neutral'] .app-shell ion-card,
+html[data-appearance='neutral'] .settings-action-card,
+html[data-appearance='neutral'] .settings-panel,
+html[data-appearance='neutral'] .machine-card,
+html[data-appearance='neutral'] .session-card {
+  border-color: #d9dade !important;
+  background: #fff !important;
+  box-shadow: 0 8px 24px rgba(28, 30, 36, .06) !important;
+}
+
+html[data-appearance='neutral'] .settings-hero,
+html[data-appearance='neutral'] .machine-list-intro,
+html[data-appearance='neutral'] .advisor-intro,
+html[data-appearance='neutral'] .calendar-intro,
+html[data-appearance='neutral'] .routines-intro,
+html[data-appearance='neutral'] .trainingProgressCard {
+  border-color: #d4d5d9 !important;
+  background: linear-gradient(135deg, #dde0e3, #f8f8f9 68%, #e9e4ed) !important;
+  box-shadow: 0 12px 30px rgba(28, 30, 36, .07) !important;
+}
+
+html[data-appearance='neutral'] .training-news-card__visual--lilac,
+html[data-appearance='neutral'] .training-news-card__visual--warm {
+  background: linear-gradient(135deg, #555860, #292b31 72%, #74518e) !important;
+}
+
+html[data-appearance='neutral'] .local-note,
+html[data-appearance='neutral'] .advisor-beta,
+html[data-appearance='neutral'] .profile-privacy {
+  border-color: #d2d3d7 !important;
+  background: #e5e6e9 !important;
+}
